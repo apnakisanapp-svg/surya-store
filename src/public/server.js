@@ -139,13 +139,17 @@ function headFor(req) {
   const abs = u => (/^https?:/.test(u) ? u : cfg.SITE_URL + u);
   const full = /\b(store|shop)\b/i.test(B.name) ? B.name : B.name + ' Store'; // "SURYA Store": the name people actually type into Google
   const alt = [...new Set([B.name, full, B.name + ' Shop', B.name + ' Store India'])].filter(x => x !== full);
+  // Product page title: no store name twice, short enough for Google (about 65 characters)
+  const esc2 = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), nm = [...new Set([B.name, full].filter(Boolean))].map(esc2).join('|');
+  const bare = x => String(x || '').replace(new RegExp('\\s*[|\\-–—:·]\\s*(?:' + nm + ')\\s*$', 'i'), '').replace(new RegExp('^(?:' + nm + ')\\s*[|\\-–—:·]\\s*', 'i'), '').trim();
+  const prodTitle = x => { const c = bare(x); for (const t of [c + ' | Buy Online | ' + full, c + ' | ' + full]) if (t.length <= 66) return t; const room = 66 - (' | ' + full).length; return (c.length > room ? c.slice(0, room - 1).replace(/\s+\S*$/, '') + '…' : c) + ' | ' + full; };
   const tagLine = 'UPI and cash on delivery, delivery across India, replacement for damaged items.';
   let title = (S.title && S.title.trim().toLowerCase() !== String(B.name).trim().toLowerCase()) ? S.title : (full + ' | Online Gadgets for Home, Kitchen & Car'), desc = S.description || ('Shop useful gadgets for home, kitchen and car at ' + full + '. ' + tagLine), canonical = cfg.SITE_URL + p, img = cfg.SITE_URL + '/share/home.jpg?' + require('./share').version(), type = 'website', ld = [], status = 200, noindex = false;
   let m;
   if ((m = p.match(/^\/p\/([^/]+)$/))) {
     const prod = catalog.getBySlug(decodeURIComponent(m[1]));
     if (prod) {
-      title = (prod.seo_title || prod.name) + ' | Buy Online | ' + full;
+      title = prodTitle(prod.seo_title || prod.name);
       desc = prod.seo_desc || String(prod.tagline || prod.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
       img = cfg.SITE_URL + '/share/p/' + encodeURIComponent(prod.slug) + '.jpg?v=' + require('./share').pver(prod);
       type = 'product';
@@ -156,7 +160,7 @@ function headFor(req) {
       ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: cfg.SITE_URL + '/' }, { '@type': 'ListItem', position: 2, name: prod.name, item: canonical }] });
     } else { status = 404; title = 'Product not found | ' + B.name; noindex = true; }
   } else if (p === '/') {
-    ld.push({ '@context': 'https://schema.org', '@type': 'Organization', name: full, alternateName: alt, legalName: B.legal_name || undefined, url: cfg.SITE_URL, logo: cfg.SITE_URL + '/img/icon-512.png', email: B.email || undefined, telephone: B.phone || undefined });
+    ld.push({ '@context': 'https://schema.org', '@type': 'Organization', name: full, alternateName: alt, legalName: B.legal_name || undefined, url: cfg.SITE_URL, logo: cfg.SITE_URL + '/img/icon-512.png', email: B.email || undefined, telephone: B.phone || undefined, sameAs: ['instagram', 'youtube', 'facebook'].map(k => String((B.social || {})[k] || '').trim()).filter(u => /^https:\/\/\S+$/i.test(u)).slice(0, 5) });
     ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: full, alternateName: alt, url: cfg.SITE_URL, potentialAction: { '@type': 'SearchAction', target: cfg.SITE_URL + '/shop?q={search_term_string}', 'query-input': 'required name=search_term_string' } });
   } else if (p === '/shop') {
     const c = req.query.category ? db.prepare('SELECT name,seo_title,seo_desc FROM categories WHERE slug=?').get(String(req.query.category)) : null;

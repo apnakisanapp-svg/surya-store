@@ -245,5 +245,12 @@ const order = (pid, qty, method = 'upi') => pj('/orders', { method: 'POST', body
     const lc = await fetch(PUB + '/css/lite.css'); const lt = await lc.text(); ok(lc.status === 200 && /html\.lite \.drawer\.cart-glass/.test(lt) && /backdrop-filter:none/.test(lt), 'light mode: lite.css removes the glass blur');
     const pb = await fetch(PUB + '/js/perf-boot.js'); ok(pb.status === 200, 'light mode: perf-boot.js is served');
     const ix = await (await fetch(PUB + '/')).text(); ok(/perf-boot\.js/.test(ix) && /lite\.css/.test(ix), 'light mode: home page loads perf-boot and lite.css'); }
+  { const slug = p.slug, ttl = async () => { const h0 = await (await fetch(PUB + '/p/' + slug)).text(); return (/<title>([^<]*)<\/title>/.exec(h0) || [])[1] || ''; };
+    await aj('/products/' + p.id, { method: 'PUT', body: { seo_title: 'Steel Bottle for Everyday Use | SURYA Store' } }); const t1 = await ttl(); ok(!/SURYA Store.*SURYA Store/i.test(t1) && /Steel Bottle for Everyday Use/.test(t1) && t1.length <= 70, 'page title: store name is not repeated and the title is short (' + t1 + ')');
+    await aj('/products/' + p.id, { method: 'PUT', body: { seo_title: 'A very very long product title that goes on and on for far too many characters to ever fit in a Google result line' } }); const t2 = await ttl(); ok(t2.length <= 75 && /SURYA/i.test(t2), 'page title: very long titles are cut short, store name kept');
+    await aj('/products/' + p.id, { method: 'PUT', body: { seo_title: '' } });
+    const b0 = (await aj('/settings/brand')) || {}; await aj('/settings/brand', { method: 'PUT', body: { social: { instagram: 'https://www.instagram.com/surya_test_shop/', youtube: 'javascript:alert(1)', facebook: '' } } });
+    const home = await (await fetch(PUB + '/')).text(); ok(/"sameAs":\["https:\/\/www\.instagram\.com\/surya_test_shop\/"\]/.test(home), 'social: home page tells Google the Instagram account is yours (sameAs), unsafe links are left out');
+    await aj('/settings/brand', { method: 'PUT', body: { social: { instagram: '', youtube: '', facebook: '' } } }); }
   console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

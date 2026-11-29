@@ -40,6 +40,11 @@ export function fillPrice(root, { price, mrp, pct, mrpText, still }) {
   }, { threshold: 0.5 });
   io.observe(root);
 }
+/* Instagram / YouTube / Facebook links from Admin > Settings > Brand (only real https links are shown) */
+function socialLinks(so) {
+  const L = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['facebook', 'Facebook']].filter(([k]) => so && /^https:\/\/[^\s]+$/i.test(String(so[k] || '').trim()));
+  return L.length ? h('div', { class: 'ftr-soc' }, L.map(([k, n]) => h('a', { href: String(so[k]).trim(), target: '_blank', rel: 'me noopener noreferrer', 'aria-label': n + ' – ' + (BOOT.brand.name || '') }, n))) : null;
+}
 export function productCard(p, { priority = false } = {}) {
   const img = p.images[0], out = p.stock_state === 'out';
   const heart = h('button', { class: 'heart' + (wish.has(p.id) ? ' on' : ''), 'aria-label': 'Wishlist', onclick: async e => { e.preventDefault(); e.stopPropagation(); const on = await wish.toggle(p.id); heart.classList.toggle('on', on); } }, icon('heart'));
@@ -140,6 +145,7 @@ export function buildChrome(root) {
   const cols = (BOOT.menu.footer || []).map(c => fcol(tr(c, 'title'), h('ul', null, c.links.map(l => h('li', null, h('a', { href: l.url }, tr(l, 'label')))))));
   const ftr = h('footer', { class: 'ftr' }, h('div', { class: 'wrap' }, h('div', { class: 'ftr-g' },
     h('div', null, logo(), h('p', { class: 'muted', style: { marginTop: '12px', maxWidth: '28em' } }, B.tagline), h('p', { class: 'small', style: { marginTop: '12px' } }, [B.phone && h('a', { href: 'tel:' + B.phone }, B.phone), B.phone && B.email ? ' · ' : null, B.email && h('a', { href: 'mailto:' + B.email }, B.email)]), B.support_hours ? h('p', { class: 'small muted' }, B.support_hours) : null,
+      socialLinks(B.social),
       newsletterBox()),
     ...cols,
     fcol('Policies', h('ul', null, pol.map(p => h('li', null, h('a', { href: `/policy/${p.slug}` }, tr(p, 'title')))), h('li', null, h('a', { href: '/grievance' }, t('grievance'))), h('li', null, h('a', { href: '#', onclick: e => { e.preventDefault(); ls.del('sy_cookie'); cookieBanner(true); } }, 'Cookie settings'))))),

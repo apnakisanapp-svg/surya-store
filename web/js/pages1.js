@@ -109,8 +109,12 @@ route(/^\/search$/, async (view, m, params) => {
   const bar = h('form', { class: 'srch-bar' }, back, h('div', { class: 'srch-field' }, icon('search'), inp, clr), h('button', { class: 'srch-go', type: 'submit' }, 'Search'));
   bar.addEventListener('submit', e => { e.preventDefault(); go(inp.value); });
   view.append(h('div', { class: 'srch' }, bar, body));
+  let rvP = null; // products the visitor looked at before: loaded once, shown as small photo cards
+  const rvLoad = () => rvP || (rvP = (async () => { const ids = recentlyViewed(); if (!BOOT.store.recently_viewed || !ids.length) return []; try { const r = await api('/products?ids=' + ids.join(',') + '&limit=12'); const by = new Map((r.items || []).map(x => [x.id, x])); return ids.map(i => by.get(i)).filter(Boolean); } catch { return []; } })());
   function idle() {
     clear(body);
+    const rvBox = h('div'); body.append(rvBox);
+    rvLoad().then(items => { if (!items.length || !rvBox.isConnected) return; rvBox.append(h('div', { class: 'srch-sec' }, h('b', null, t('recent')), h('div', { class: 'rv-row' }, items.map(p => { const im = p.images && p.images[0]; return h('a', { class: 'rv-i', href: `/p/${p.slug}`, 'aria-label': tr(p, 'name') }, h('span', { class: 'rv-img' }, im ? h('img', { src: im.thumb || im.card, alt: '', width: 120, height: 120, loading: 'lazy', decoding: 'async' }) : null), h('span', { class: 'rv-n' }, tr(p, 'name')), h('span', { class: 'rv-p' }, money(p.price))); })))); });
     const rec = recents.get(), popular = (BOOT.search && BOOT.search.popular) || [];
     if (rec.length) body.append(h('div', { class: 'srch-sec' }, h('div', { class: 'row between' }, h('b', null, 'Recent searches'), h('button', { class: 'link small', onclick: () => { recents.clear(); idle(); } }, 'Clear all')),
       h('div', { class: 'srch-list' }, rec.map(q => h('div', { class: 'srch-row' }, h('button', { class: 'srch-rt', onclick: () => go(q) }, icon('clock'), h('span', null, q)), h('button', { class: 'srch-rm', 'aria-label': 'Remove', onclick: () => { recents.del(q); idle(); } }, icon('x')))))));
@@ -168,10 +172,11 @@ route(/^\/p\/([^/]+)$/, async (view, m) => {
   /* info */
   const priceEl = h('div', { class: 'price' }), stockEl = h('div'), qtyEl = h('span'), atcRow = h('div', { class: 'stack' }), pinOut = h('div', { class: 'small', style: { marginTop: '8px' } });
   const cur = () => { const v = curV(); return { price: v ? v.price : p.price, mrp: v ? v.mrp : p.mrp, in_stock: v ? v.in_stock : p.stock_state !== 'out', pre: v ? !!v.pre : p.stock_state === 'preorder', left: v ? v.stock_left : p.stock_left }; };
+  const dlv = () => { const S = BOOT.shipping || {}; return S.eta_min && S.eta_max ? ` · Delivery in ${S.eta_min}–${S.eta_max} days` : ''; };
   function paint() {
     const c = cur(), pct = c.mrp ? Math.round((1 - c.price / c.mrp) * 100) : 0;
     const pk = c.price + '|' + c.mrp; if (priceEl.dataset.k !== pk) { priceEl.dataset.k = pk; clear(priceEl); priceEl.classList.remove('pa-init', 'pa-strike'); fillPrice(priceEl, { price: c.price, mrp: c.mrp, pct, mrpText: `${t('mrp')} ${money(c.mrp)}` }); }
-    clear(stockEl).append(c.in_stock ? (c.left && c.left <= 5 ? h('span', { class: 'small', style: { color: 'var(--warn)', fontWeight: 600 } }, t('low', { n: c.left })) : h('span', { class: 'small', style: { color: 'var(--ok)', fontWeight: 600 } }, c.pre ? 'Pre-order' : 'In stock')) : h('span', { class: 'small', style: { color: 'var(--err)', fontWeight: 600 } }, t('oos')));
+    clear(stockEl).append(c.in_stock ? (c.left && c.left <= 5 ? h('span', { class: 'small', style: { color: 'var(--warn)', fontWeight: 600 } }, t('low', { n: c.left }) + dlv()) : h('span', { class: 'small', style: { color: 'var(--ok)', fontWeight: 600 } }, (c.pre ? 'Pre-order' : 'In stock') + dlv())) : h('span', { class: 'small', style: { color: 'var(--err)', fontWeight: 600 } }, t('oos')));
     qtyEl.textContent = S.qty;
     const colNow = (curV() || {}).colour_name || '';
     if (S.lastCol !== colNow) { S.lastCol = colNow; S.img = 0; if (S.mode === 'photo') gallery(); }
