@@ -1,26 +1,27 @@
-RELEASE 15 (12 + 13 + 14 + C, D, E, F sab ek saath) - 15 files
-Ye zip CUMULATIVE hai: pehle ke releases upload kiye ho ya nahi, bas ye ek upload kaafi hai.
+RELEASE 16 - Liquid glass + animations + price animation fix (CUMULATIVE: 12 se 16 tak, 17 files)
+Pehle ke releases upload kiye ho ya nahi, bas ye ek upload kaafi hai.
 
-1) Zip ko NAYE KHALI folder me extract karo. Andar 5 folder: src, web, admin-web, test (aur UPLOAD-STEPS.txt).
+1) Zip ko NAYE KHALI folder me extract karo. Andar 4 folder: src, web, admin-web, test.
 2) https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
 3) Saare FOLDERS drag karo. Page par ye paths dikhne chahiye:
    src/shared/catalog.js, src/public/server.js, src/public/api.js, src/shared/settings.js,
    web/index.html, web/favicon.svg, web/js/perf-boot.js, web/js/motion.js, web/js/ui.js,
-   web/js/app.js, web/js/pages1.js, web/css/app.css, web/css/lite.css,
-   admin-web/js/resources.js, test/run.js
+   web/js/app.js, web/js/core.js, web/js/pages1.js, web/css/app.css, web/css/glass.css (naya),
+   web/css/lite.css, admin-web/js/resources.js, test/run.js
 4) Commit changes.
 5) AWS terminal (ubuntu@...) me:
    cd ~/surya-store && git pull
    sudo systemctl restart surya
    sudo systemctl is-active surya
-6) Site aur admin par Ctrl+F5.
+6) Site aur admin par Ctrl+F5. Phone me site ek baar band karke kholo.
 
-KYA BADLA (is release me naya)
-C) Search screen: "Recently viewed" - chhoti photo + naam + price ki side-scroll row.
-D) Product page: "In stock · Delivery in 3–7 days" (din Admin > Settings > Shipping ke min/max se). Pre-order wale par bhi yahi line.
-E) Google title: store ka naam do baar nahi, lamba title ~65 akshar me kat jata hai.
-F) Footer me Instagram / YouTube / Facebook button (Admin > Settings > Brand > Social links me https link daalo). Home page ke Google data me bhi (sameAs).
+TEST LINKS (apne phone par):
+  suryastore.shop/?anim=full   -> poora liquid glass
+  suryastore.shop/?anim=light  -> halka version (slow phone wala)
+  suryastore.shop/?anim=auto   -> wapas khud tay kare
 
-TUMHARE KAAM
-- Admin > Settings > Brand > Social links me Instagram/YouTube ka poora https link daalo.
-- Admin > Settings > Shipping me delivery ke din asli rakho (Meesho se aane ke hisaab se, jaise 5 se 8).
+KYA NAYA
+- Liquid glass: peela/crema tint poora hata, ab saaf safed + halka ice-blue. Chamakta kinaara, andar ki roshni, do-layer shadow, card par roshni ka sweep, glass buttons/fields.
+- Animations: page badalna, gallery photo, home sections, checkout tick, list ke cards, order success, search box.
+- Price animation fix: ab bar ke peeche nahi, price poori dikhne par chalti hai.
+- Slow phone: blur band par rim/shadow wala glass wahi rahega.

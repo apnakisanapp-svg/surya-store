@@ -252,5 +252,8 @@ const order = (pid, qty, method = 'upi') => pj('/orders', { method: 'POST', body
     const b0 = (await aj('/settings/brand')) || {}; await aj('/settings/brand', { method: 'PUT', body: { social: { instagram: 'https://www.instagram.com/surya_test_shop/', youtube: 'javascript:alert(1)', facebook: '' } } });
     const home = await (await fetch(PUB + '/')).text(); ok(/"sameAs":\["https:\/\/www\.instagram\.com\/surya_test_shop\/"\]/.test(home), 'social: home page tells Google the Instagram account is yours (sameAs), unsafe links are left out');
     await aj('/settings/brand', { method: 'PUT', body: { social: { instagram: '', youtube: '', facebook: '' } } }); }
+  { const gc = await fetch(PUB + '/css/glass.css'); const gt = await gc.text(); ok(gc.status === 200 && /lgsweep/.test(gt) && /pgin/.test(gt) && /\.bbar\{/.test(gt), 'glass: glass.css is served (liquid glass + motion)');
+    const warm = (gt.match(/rgba\(\s*(?:255|25[0-5]|24\d)\s*,\s*(?:24\d|25\d|23\d)\s*,\s*(?:1\d\d|2[0-2]\d)\b/g) || []).length; ok(warm === 0, 'glass: no yellow/cream tint colours in the glass layer (' + warm + ')');
+    const ix2 = await (await fetch(PUB + '/')).text(); ok(ix2.indexOf('/css/glass.css') > ix2.indexOf('/css/app.css') && ix2.indexOf('/css/lite.css') > ix2.indexOf('/css/glass.css'), 'glass: loads after app.css and before lite.css'); }
   console.log(fail ? `\n${fail} FAILED` : '\nAll passed'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

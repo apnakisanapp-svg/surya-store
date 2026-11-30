@@ -32,12 +32,14 @@ export function fillPrice(root, { price, mrp, pct, mrpText, still }) {
   if (still || !mrp || mrp <= price || !('IntersectionObserver' in window)) { root.append(b, mrp ? h('s', null, mrpText || money(mrp)) : null, mrp && pct ? h('em', null, `${pct}% ${t('off')}`) : null); return; }
   const s = h('s', null, mrpText || money(mrp)), em = h('em', null, `${pct}% ${t('off')}`);
   root.classList.add('pa-init'); b.textContent = money(mrp); root.append(b, s, em);
+  // wait until the price is fully on screen: below the header, and above the floating Buy-now bar (not hidden behind it)
+  const mb = innerWidth >= 900 ? 175 : 235; // height of the floating bar + the bottom menu
   const io = new IntersectionObserver(es => {
     if (!es[0].isIntersecting) return; io.disconnect();
-    root.classList.add('pa-strike');
+    setTimeout(() => { root.classList.add('pa-strike');
     setTimeout(() => { root.classList.remove('pa-strike'); tweenNum(b, mrp, price, v => money(v), 600); s.classList.add('pa-in'); }, 520);
-    setTimeout(() => { root.classList.remove('pa-init'); em.classList.add('pop'); tweenNum(em, 0, pct, v => `${v}% ${t('off')}`, 500); }, 1150);
-  }, { threshold: 0.5 });
+    setTimeout(() => { root.classList.remove('pa-init'); em.classList.add('pop'); tweenNum(em, 0, pct, v => `${v}% ${t('off')}`, 500); }, 1150); }, 450);
+  }, { threshold: 0.95, rootMargin: `-70px 0px -${mb}px 0px` });
   io.observe(root);
 }
 /* Instagram / YouTube / Facebook links from Admin > Settings > Brand (only real https links are shown) */

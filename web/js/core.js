@@ -390,6 +390,7 @@ export async function render() {
       else if (!location.hash) window.scrollTo(0, 0);
       else setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60);
       backNav = false; scrKey = key;
+      view.classList.remove('pg-in'); void view.offsetWidth; view.classList.add('pg-in');
       reveal(view); return;
     }
   }
