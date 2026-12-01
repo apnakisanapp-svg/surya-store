@@ -27,3 +27,17 @@ export function atcFx(btn) {
 }
 /* Wishlist heart: pop + ring when it turns on (works for every heart button on the site). */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.heart'); if (b) setTimeout(() => { if (b.classList.contains('on')) squash(b, 'fx'); }, 150); }, true);
+
+/* a small burst of hearts floating up from a button (Instagram-style) */
+export function heartBurst(el) {
+  if (!el || !el.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const r = el.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  const n = document.documentElement.classList.contains('lite') ? 5 : 9, cols = ['#ff4d8d', '#ff7ab6', '#e0245e', '#ff9ec7', '#d6336c'];
+  const box = document.createElement('div'); box.className = 'hburst'; box.setAttribute('aria-hidden', '1'); document.body.append(box);
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.textContent = '\u2665'; p.style.cssText = `left:${ox}px;top:${oy}px;color:${cols[i % cols.length]};font-size:${10 + Math.random() * 12}px`; box.append(p);
+    const dx = (Math.random() - .5) * 90, dy = -(50 + Math.random() * 70), rot = (Math.random() - .5) * 60;
+    p.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: `translate(calc(-50% + ${dx * .4}px),calc(-50% + ${dy * .45}px)) scale(1.15) rotate(${rot / 2}deg)`, opacity: 1, offset: .3 }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8) rotate(${rot}deg)`, opacity: 0 }], { duration: 750 + Math.random() * 450, delay: i * 25, fill: 'forwards', easing: 'cubic-bezier(.2,.7,.3,1)' });
+  }
+  setTimeout(() => box.remove(), 1700);
+}

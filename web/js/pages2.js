@@ -20,8 +20,9 @@ route(/^\/cart$/, async view => {
     if (!cart.items.length) { clear(box); box.append(h('div', { class: 'empty' }, icon('bag'), h('h3', null, t('empty_cart')), h('p', { style: { marginTop: '16px' } }, h('a', { class: 'btn', href: '/shop' }, t('continue'))))); return; }
     if (!shown) { clear(box); box.append(skeletons(1)); }
     const p = await priceNow({ coupon }); if (my !== seq) return; syncFromPrice(p); shown = true; clear(box);
-    const inp = h('input', { class: 'inp', placeholder: t('coupon'), value: coupon, 'aria-label': t('coupon') });
+    const inp = h('input', { class: 'inp', placeholder: t('coupon'), value: coupon, 'aria-label': t('coupon'), oninput: () => { if (!inp.value.trim() && coupon) { coupon = ''; ls.del('sy_coupon'); refresh(); } } });
     const msg = h('div', { class: 'small', style: { marginTop: '6px', color: p.coupon && p.coupon.ok ? 'var(--ok)' : 'var(--err)' } }, coupon && p.coupon ? (p.coupon.ok ? `${p.coupon.code} applied` : p.coupon.message) : '');
+    if (coupon && p.coupon) msg.append(' ', h('button', { class: 'cp-x', type: 'button', onclick: () => { coupon = ''; ls.del('sy_coupon'); refresh(); } }, '✕ Remove'));
     box.append(h('div', { class: 'co' }, h('div', null, shipBar(p), ...p.lines.map(l => lineEl(l, refresh))),
       h('aside', { class: 'card stack' }, h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, h('div', { class: 'grow' }, inp), h('button', { class: 'btn ghost', onclick: () => { coupon = inp.value.trim(); ls.set('sy_coupon', coupon); refresh(); } }, t('apply'))), msg,
         totals(p), h('a', { class: 'btn block', href: '/checkout' }, `${t('checkout')}`), h('a', { class: 'link center small', href: '/shop' }, t('continue')))));
@@ -142,20 +143,25 @@ route(/^\/checkout$/, async (view, m, params) => {
     }
   }
   function stepPay() {
-    paintSteps(); clear(body); reprice();
+    paintSteps(); clear(body); const rp = reprice();
     const gift = h('div', { class: 'stack', id: 'giftbox' });
     const gm = h('textarea', { id: 'giftmsg', class: 'inp' + (F.gift ? '' : ' hide'), maxlength: 200, placeholder: 'Gift message (optional)', value: F.gift_message, oninput: e => { F.gift_message = e.target.value; } }); gm.value = F.gift_message;
     const cin = h('input', { class: 'inp', placeholder: t('coupon'), value: coupon, 'aria-label': t('coupon') }), cmsg = h('div', { class: 'small' });
-    const applyC = async () => { coupon = cin.value.trim(); ls.set('sy_coupon', coupon); await reprice(); if (coupon && price.coupon) { cmsg.style.color = price.coupon.ok ? 'var(--ok)' : 'var(--err)'; cmsg.textContent = price.coupon.ok ? `${price.coupon.code} applied` : price.coupon.message; } else cmsg.textContent = ''; };
+    const dropC = async () => { coupon = ''; ls.del('sy_coupon'); cin.value = ''; await reprice(); cmsg.textContent = ''; };
+    const showC = () => { cmsg.style.color = price.coupon.ok ? 'var(--ok)' : 'var(--err)'; cmsg.textContent = (price.coupon.ok ? `${price.coupon.code} applied` : price.coupon.message) + ' '; cmsg.append(h('button', { class: 'cp-x', type: 'button', onclick: dropC }, '✕ Remove')); };
+    const applyC = async () => { coupon = cin.value.trim(); if (coupon) ls.set('sy_coupon', coupon); else ls.del('sy_coupon'); await reprice(); if (coupon && price.coupon) showC(); else cmsg.textContent = ''; };
+    cin.addEventListener('input', () => { if (!cin.value.trim() && coupon) dropC(); });
     body.append(h('div', { class: 'card stack' }, h('h3', null, t('payment')), h('div', { class: 'stack', id: 'paybox' }), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, h('div', { class: 'grow' }, cin), h('button', { class: 'btn ghost', onclick: applyC }, t('apply'))), cmsg, gift, gm, field('Order note (optional)', h('input', { class: 'inp', maxlength: 300, value: F.note, oninput: e => { F.note = e.target.value; } })),
       h('div', { class: 'co-nav' }, h('button', { class: 'btn gl-back', onclick: () => goStep(2) }, icon('chevl'), t('back')), h('button', { class: 'btn gl-next', onclick: () => { if (!price || (price.errors && price.errors.length)) return toast((price && price.errors[0]) || '…', { err: true }); step = 4; stepReview(); toTop(); } }, t('next')))));
     paintPay();
+    rp.then(() => { if (coupon && price && price.coupon && cin.isConnected) showC(); });
   }
   function stepReview() {
     paintSteps(); clear(body);
     const pol = (s, label) => h('a', { class: 'link', href: `/policy/${s}`, target: '_blank', rel: 'noopener' }, label);
     const termsErr = h('div', { class: 'err-text hide' }), btn = h('button', { class: 'btn gl-place', onclick: async () => {
       F.terms = true;
+      if (coupon) { await reprice(); if (price && price.coupon && !price.coupon.ok) { const why = price.coupon.message; coupon = ''; ls.del('sy_coupon'); await reprice(); toast(`${why} Coupon hata diya, nayi price ${money(price.total)}. Dekh ke dobara Place order dabao.`, { err: true }); stepReview(); return; } }
       if (price.needs_safety_ack && !F.safety) { toast('Please confirm the safety instructions.', { err: true }); return; }
       try { await busy(btn, async () => {
         const r = await api('/orders', { method: 'POST', body: { items: payload(), attr: trackAttr(), coupon, method: F.method, gift: F.gift, gift_message: F.gift_message, note: F.note, lang: lang(), email: F.email || undefined, save_address: !!me.customer, address: { name: F.name, phone: F.phone, line1: F.line1, line2: F.line2, landmark: F.line2, pincode: F.pincode, city: F.city, district: F.district, state: F.state }, consents: { terms: true, safety: F.safety, marketing: !!(me.customer && me.customer.marketing_optin) } } });

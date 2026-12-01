@@ -177,3 +177,7 @@ html.lite .sp-mark g{animation:none!important}
 html.lite .sp-mark .disc{animation-duration:.35s!important;animation-delay:.05s!important}
 html.lite .sp-mark .ray{animation-delay:calc(.15s + var(--i)*.02s)!important;animation-duration:.3s!important}
 html.lite .sp-word span{animation-duration:.3s,.4s!important;animation-delay:calc(.25s + var(--i)*.05s),calc(.45s + var(--i)*.05s)!important}
+/* Release 17: without blur, the glass pieces get their own soft cool colour (ice-blue to lavender to mint), so they still look like tinted glass */
+html.lite .hdr.glass,html.lite .hdr.glass.scrolled{background:linear-gradient(120deg,rgba(226,240,255,.94),rgba(238,232,255,.92) 55%,rgba(224,246,240,.94))}
+html.lite .bbar,html.lite .buybar{background:linear-gradient(120deg,rgba(222,238,255,.95),rgba(236,230,255,.93) 55%,rgba(222,246,238,.95))}
+html.lite .toast{background:linear-gradient(120deg,rgba(236,244,255,.97),rgba(240,236,255,.95))}

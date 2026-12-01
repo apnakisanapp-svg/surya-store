@@ -1,5 +1,5 @@
 import { BOOT, h, $, $$, clear, icon, t, tr, lang, setLang, bus, api, money, cart, wish, me, ls, toast, drawer, modal, nav, debounce, sid, pushOverlay, releaseOverlay, confirmBox, guardOff } from './core.js';
-import { atcFx } from './motion.js';
+import { atcFx, heartBurst } from './motion.js';
 
 /* ---------- logo ---------- */
 let LOGO_N = 0;
@@ -49,7 +49,7 @@ function socialLinks(so) {
 }
 export function productCard(p, { priority = false } = {}) {
   const img = p.images[0], out = p.stock_state === 'out';
-  const heart = h('button', { class: 'heart' + (wish.has(p.id) ? ' on' : ''), 'aria-label': 'Wishlist', onclick: async e => { e.preventDefault(); e.stopPropagation(); const on = await wish.toggle(p.id); heart.classList.toggle('on', on); } }, icon('heart'));
+  const heart = h('button', { class: 'heart' + (wish.has(p.id) ? ' on' : ''), 'aria-label': 'Wishlist', onclick: e => { e.preventDefault(); e.stopPropagation(); const on = !wish.has(p.id); heart.classList.toggle('on', on); if (on) heartBurst(heart); wish.toggle(p.id).then(r => { if (r !== on) heart.classList.toggle('on', r); }); } }, icon('heart'));
   const a = h('a', { class: 'pc' + (out ? ' soldout' : ''), href: `/p/${p.slug}`, 'aria-label': tr(p, 'name') },
     h('div', { class: 'pc-img' },
       img ? h('img', { src: img.card, alt: (lang() === 'hi' && img.alt_hi) || img.alt || tr(p, 'name'), width: 720, height: 720, loading: priority ? 'eager' : 'lazy', decoding: 'async' }) : null,

@@ -16,7 +16,6 @@ function send(text) {
 
 const inr = n => '₹' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
 function orderPlaced(o) {
-  if (o.payment_method === 'upi') return; // an unpaid UPI order is not news yet: we alert when the customer submits the payment
   const pay = o.payment_method === 'upi' ? 'UPI (waiting for payment)' : 'Cash on delivery';
   send(`🛒 New order ${o.number}\nAmount: ${inr(Number(o.total) + Number(o.upi_adjust || 0))}\nPayment: ${pay}\nCustomer: ${o.name || ''}`);
 }

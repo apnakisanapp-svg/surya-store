@@ -1,4 +1,5 @@
 import { BOOT, h, $, $$, clear, icon, t, tr, lang, bus, api, money, cart, wish, me, ls, toast, modal, nav, route, setTitle, reveal, recentlyViewed, sid, debounce, pushOverlay, releaseOverlay, buyItem, wasBack, pagesSeen, glassSelect, guardWatch } from './core.js';
+import { heartBurst } from './motion.js';
 import { pctBadge, fillPrice, tweenNum, productCard, skeletons, stars, addToCart, openCart } from './ui.js';
 
 const sec = (title, link, body, cls = '') => h('section', { class: 'section rev ' + cls }, h('div', { class: 'wrap' }, h('div', { class: 'sec-head' }, h('h2', null, title), link), body));
@@ -267,7 +268,7 @@ route(/^\/p\/([^/]+)$/, async (view, m) => {
   const pinInp = h('input', { class: 'inp', inputmode: 'numeric', maxlength: 6, placeholder: t('pincode'), 'aria-label': t('pincode'), value: ls.get('sy_pin', '') });
   const checkPin = async () => { const v = pinInp.value.trim(); if (!/^\d{6}$/.test(v)) { pinOut.textContent = 'Enter a valid 6-digit pincode.'; pinOut.style.color = 'var(--err)'; return; } ls.set('sy_pin', v); try { const r = await api(`/pincode/${v}?product=${p.id}`); pinOut.style.color = r.ok ? 'var(--ok)' : 'var(--err)'; pinOut.textContent = r.ok ? `${r.place ? 'Delivering to ' + r.place + '. ' : ''}${r.estimated ? 'Estimated delivery' : t('delivery_by')} ${r.eta.text}${r.cod ? ' · ' + t('cod') : ''}` : r.message; } catch (e) { pinOut.textContent = e.message; } };
   pinInp.addEventListener('keydown', e => { if (e.key === 'Enter') checkPin(); });
-  const heartB = h('button', { class: 'ibtn' + (wish.has(p.id) ? ' on' : ''), style: { border: '1px solid var(--line)' }, 'aria-label': 'Wishlist', onclick: async () => { const on = await wish.toggle(p.id); heartB.style.color = on ? '#d6336c' : ''; toast(on ? 'Saved to wishlist' : 'Removed from wishlist'); } }, icon('heart'));
+  const heartB = h('button', { class: 'ibtn' + (wish.has(p.id) ? ' on' : ''), style: { border: '1px solid var(--line)' }, 'aria-label': 'Wishlist', onclick: () => { const on = !wish.has(p.id); heartB.style.color = on ? '#d6336c' : ''; if (on) heartBurst(heartB); toast(on ? 'Saved to wishlist' : 'Removed from wishlist'); wish.toggle(p.id); } }, icon('heart'));
   if (wish.has(p.id)) heartB.style.color = '#d6336c';
   const shareB = h('button', { class: 'ibtn', style: { border: '1px solid var(--line)' }, 'aria-label': t('share'), onclick: async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: tr(p, 'name'), url }); } catch { /* cancelled */ } } else { try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { /* */ } } } }, icon('share'));
   let stickyBtn, stickyPrice;

@@ -69,7 +69,7 @@ function orderCard(o) {
     body: `${o.name || 'Customer'}${addr.city ? ' · ' + addr.city : ''}\n${prod}\n${payLine(o)} · ${o.number}`, url: `#/orders/${o.id}`, tag: 'order-' + o.id,
     actions, data: { orderId: o.id, outboxId: wa ? wa.id : null, wa: wa ? wa.link : null }, publicBody: 'Open the app to see the details.' };
 }
-const orderPlaced = o => later(() => { const row = orderRow(o.id) || o; if (row.payment_method === 'upi') return; send('order', { title: `🛒 New order ${inr(row.total)}`, ...orderCard(row) }); });
+const orderPlaced = o => later(() => { const row = orderRow(o.id) || o; const up = row.payment_method === 'upi'; send('order', { title: up ? `🛒 New UPI order ${inr(row.total)} · payment pending` : `🛒 New order ${inr(row.total)}`, ...orderCard(row) }); });
 const paymentSubmitted = (o, utr) => later(() => { const row = orderRow(o.id) || o; send('payment', { title: `💸 Payment to check ${inr(row.pay_amount != null ? row.pay_amount : row.total)}`, ...orderCard(row), body: orderCard(row).body + `\nUTR ${utr}` }); });
 const orderCancelled = (o, why) => later(() => { const row = orderRow(o.id) || o; send('cancel', { title: `✖ Order cancelled ${row.number}`, ...orderCard(row), body: `${row.name || ''}\n${why || ''}`.trim() }); });
 const returnRequested = (o, type) => later(() => { const row = orderRow(o.id) || o; send('ret', { title: `↩ ${type === 'refund' ? 'Refund' : 'Replacement'} request ${row.number}`, ...orderCard(row) }); });

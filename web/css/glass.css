@@ -184,3 +184,17 @@ body.on-product .backb{box-shadow:0 4px 12px -6px rgba(16,40,86,.3)}
 /* 7 search boxes: stretch a little when you tap into them */
 .srch-field,.search-pan .inp,.filters .inp{transition:transform .35s var(--ease-spring),box-shadow .25s}
 .srch-field:focus-within,.search-pan .inp:focus{transform:scale(1.02,1.04)}
+
+/* ===== Release 17: something colourful behind the glass, and a header that wakes up as you scroll ===== */
+/* soft cool colour clouds fixed behind the page, so the glass always has something to bend and brighten (no yellow) */
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(62% 38% at 6% 4%,rgba(110,175,255,.34),transparent 72%),
+  radial-gradient(52% 36% at 98% 20%,rgba(176,156,255,.30),transparent 72%),
+  radial-gradient(62% 40% at 2% 62%,rgba(112,226,204,.26),transparent 72%),
+  radial-gradient(58% 40% at 100% 94%,rgba(140,196,255,.32),transparent 72%)}
+/* header: clear at the top of the page, richer glass once you scroll */
+.hdr.glass{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(236,246,255,.28));-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);transition:background .3s var(--ease-io),backdrop-filter .3s var(--ease-io),box-shadow .3s var(--ease-io)}
+.hdr.glass.scrolled{background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(232,243,255,.36));-webkit-backdrop-filter:blur(26px) saturate(210%) brightness(1.05);backdrop-filter:blur(26px) saturate(210%) brightness(1.05)}
+/* bottom bar and buy bar: more see-through, so photos and colours show through the glass */
+.bbar{background:linear-gradient(160deg,rgba(255,255,255,.44),rgba(214,232,255,.26));-webkit-backdrop-filter:blur(24px) saturate(210%) brightness(1.06);backdrop-filter:blur(24px) saturate(210%) brightness(1.06)}
+.buybar{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(214,232,255,.28));-webkit-backdrop-filter:blur(24px) saturate(210%) brightness(1.05);backdrop-filter:blur(24px) saturate(210%) brightness(1.05)}

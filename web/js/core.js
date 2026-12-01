@@ -248,10 +248,11 @@ export function glassSelect({ options, value, label, onchange }) {
 
 /* ---------- leave guard: asks before a half-filled form is thrown away ---------- */
 let guardFn = null, curUrl = location.pathname + location.search;
-export function guardWatch(root, extra, only) { guardFn = () => (extra && extra()) || (only ? false :  [...root.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea')].some(e => e.value.trim())); }
-export function guardOff() { guardFn = null; }
+let guardMsg = null;
+export function guardWatch(root, extra, only, msg) { guardMsg = msg || null; guardFn = () => (extra && extra()) || (only ? false :  [...root.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea')].some(e => e.value.trim())); }
+export function guardOff() { guardFn = null; guardMsg = null; }
 const dirty = () => { try { return !!(guardFn && guardFn()); } catch { return false; } };
-const leaveAsk = () => confirmBox({ title: 'Leave this page?', text: 'You have started filling this in. If you leave now, anything not saved will be lost.', ok: 'Leave', cancel: 'Stay' });
+const leaveAsk = () => confirmBox(Object.assign({ title: 'Leave this page?', text: 'You have started filling this in. If you leave now, anything not saved will be lost.', ok: 'Leave', cancel: 'Stay' }, guardMsg || {}));
 window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- drafts (24 h, this device only) and "after login go back here" ---------- */
