@@ -1,9 +1,5 @@
-RELEASE 17 - upload steps
-1. Zip ko khali folder me extract karo.
-2. https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
-3. Sirf "web" folder drag karo (page par web/css/glass.css, web/css/lite.css, web/js/perf-boot.js dikhna chahiye).
-4. Commit changes dabao.
-5. AWS terminal: cd ~/surya-store && git pull
-   sudo systemctl restart surya
-   sudo systemctl is-active surya
-6. Site par Ctrl+F5, phone me site band karke dobara kholo.
+RELEASE 19 (heart loading fix)
+1. Zip extract karo.
+2. GitHub upload page par "web" folder drag karo (web/js/core.js, web/js/motion.js dikhna chahiye). Commit.
+3. AWS: cd ~/surya-store && git pull && sudo systemctl restart surya && sudo systemctl is-active surya
+4. Ctrl+F5, phone me site band karke dobara kholo.

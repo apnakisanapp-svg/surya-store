@@ -30,7 +30,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* a small burst of hearts floating up from a button (Instagram-style) */
 export function heartBurst(el) {
-  if (!el || !el.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (!el || !el.animate) return;
   const r = el.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
   const n = document.documentElement.classList.contains('lite') ? 5 : 9, cols = ['#ff4d8d', '#ff7ab6', '#e0245e', '#ff9ec7', '#d6336c'];
   const box = document.createElement('div'); box.className = 'hburst'; box.setAttribute('aria-hidden', '1'); document.body.append(box);

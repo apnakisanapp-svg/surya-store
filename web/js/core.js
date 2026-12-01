@@ -329,6 +329,7 @@ export function uploadCard(form) {
 }
 const mb = n => (n / 1048576).toFixed(n > 1048576 * 10 ? 0 : 1) + ' MB';
 function ldBegin(method, path) {
+  if (/^\/(account\/wishlist|events)/.test(path)) return () => {}; // silent background calls: no loading bar, no dots on the heart
   LD.n++; ldSync();
   let btn = null, over = null;
   const L = LD.last;
