@@ -181,3 +181,5 @@ html.lite .sp-word span{animation-duration:.3s,.4s!important;animation-delay:cal
 html.lite .hdr.glass,html.lite .hdr.glass.scrolled{background:linear-gradient(120deg,rgba(226,240,255,.94),rgba(238,232,255,.92) 55%,rgba(224,246,240,.94))}
 html.lite .bbar,html.lite .buybar{background:linear-gradient(120deg,rgba(222,238,255,.95),rgba(236,230,255,.93) 55%,rgba(222,246,238,.95))}
 html.lite .toast{background:linear-gradient(120deg,rgba(236,244,255,.97),rgba(240,236,255,.95))}
+
+html.lite .okwrap::before,html.lite .okring{display:none}

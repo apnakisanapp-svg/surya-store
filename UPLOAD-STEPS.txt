@@ -1,6 +1,15 @@
-RELEASE 20 (My Orders: box click = order details)
-Pehle Release 18 aur 19 upload hone chahiye.
-1. Zip extract karo.
-2. GitHub upload page par "web" folder drag karo (web/js/pages2.js dikhna chahiye). Commit.
-3. AWS: cd ~/surya-store && git pull && sudo systemctl restart surya && sudo systemctl is-active surya
-4. Ctrl+F5, phone me site band karke dobara kholo.
+RELEASE 21 = SAB KUCH EK SAATH (Release 17 se 20 + My Orders naya design)
+Ye zip purani sab files ko sahi karta hai. Is ek zip ko hi upload karo.
+
+1. Zip ko KHALI folder me extract karo (web, src, test teen folder dikhenge).
+2. https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
+3. Teeno folder (web, src, test) drag karo. Page par ye paths dikhne chahiye:
+   web/css/glass.css, web/css/lite.css, web/js/perf-boot.js, web/js/pages1.js,
+   web/js/pages2.js, web/js/ui.js, web/js/core.js, web/js/motion.js,
+   src/shared/push.js, src/shared/notify.js, test/run.js
+4. Commit changes dabao.
+5. AWS terminal (ubuntu@...):
+   cd ~/surya-store && git pull
+   sudo systemctl restart surya
+   sudo systemctl is-active surya
+6. Site par Ctrl+F5, phone me site band karke dobara kholo.

@@ -308,7 +308,15 @@ function trackCard(q) {
   return h('div', { class: 'card stack glass-card', style: { maxWidth: '480px' } }, h('h3', null, t('track')), h('p', { class: 'muted small' }, 'Enter your order number and the mobile number used for the order.'), field(t('order_no'), n), field(t('phone'), ph),
     h('button', { class: 'btn', onclick: async e => { try { const r = await busy(e.currentTarget, () => api('/track', { method: 'POST', body: { number: n.value, phone: ph.value } })); nav(`/order/${r.order.number}?t=${r.token}`); } catch (x) { toast(x.message, { err: true }); } } }, t('find')));
 }
-const ordersList = list => list.length ? h('div', { class: 'stack' }, list.map(o => h('div', { class: 'card ocard glass-card oclick', onclick: e => { if (e.target.closest('a,button')) return; nav(`/order/${o.number}?t=${o.token}`); } }, h('a', { class: 'row between ohead', href: `/order/${o.number}?t=${o.token}`, style: { textDecoration: 'none' } }, h('div', null, h('b', null, o.number), h('div', { class: 'muted small' }, new Date(o.placed_at).toLocaleDateString('en-IN', { dateStyle: 'medium' }))), h('div', { style: { textAlign: 'right' } }, h('b', null, money(o.total)), h('div', { class: 'badge soft st-' + o.status }, o.status.replace(/_/g, ' ')))), h('div', { class: 'oitems' }, o.items.map(i => itemRow(i, true))), h('a', { class: 'ofoot', href: `/order/${o.number}?t=${o.token}` }, h('span', null, 'View order details'), icon('chev'))))) : h('div', { class: 'empty' }, icon('box'), h('p', null, 'No orders yet.'));
+const ordersList = list => list.length ? h('div', { class: 'stack' }, list.map(o => {
+  const url = `/order/${o.number}?t=${o.token}`, its = o.items || [], more = its.length - 1, rest = its.length - 3;
+  const thumbs = its.slice(0, 3).map(i => i.image_url ? h('img', { class: 'oc-th', src: i.image_url, alt: '', width: 52, height: 52, loading: 'lazy' }) : h('span', { class: 'oc-th ph' }));
+  return h('div', { class: 'card ocard glass-card oclick', onclick: e => { if (e.target.closest('a,button')) return; nav(url); } },
+    h('div', { class: 'oc-top' }, h('span', { class: 'badge soft st-' + o.status }, o.status.replace(/_/g, ' ')), h('b', { class: 'oc-total' }, money(o.total))),
+    h('div', { class: 'oc-meta' }, h('b', null, o.number), h('span', { class: 'muted small' }, new Date(o.placed_at).toLocaleDateString('en-IN', { dateStyle: 'medium' }))),
+    h('div', { class: 'oc-mid' }, h('div', { class: 'oc-ths' }, ...thumbs, rest > 0 ? h('span', { class: 'oc-more' }, '+' + rest) : null), h('div', { class: 'oc-name' }, its[0] ? its[0].name : '', more > 0 ? h('small', null, `+ ${more} more item${more > 1 ? 's' : ''}`) : null)),
+    h('a', { class: 'oc-btn', href: url }, 'View order details'));
+})) : h('div', { class: 'empty' }, icon('box'), h('p', null, 'No orders yet.'));
 
 /* /orders : My orders + Track order tabs (guests only see Track) */
 async function ordersPage(view, q, forceTrack) {
