@@ -1,6 +1,6 @@
 import { settingsCard } from './notif.js';
 import { attr as trackAttr } from './track.js';
-import { BOOT, h, $, $$, clear, icon, t, tr, lang, bus, api, money, cart, wish, me, ls, toast, modal, nav, route, setTitle, reveal, sid, buyItem, confirmBox, guardWatch, guardOff, draft, afterLogin, slideIn, glassSelect } from './core.js';
+import { BOOT, h, $, $$, clear, icon, t, tr, lang, bus, api, money, cart, wish, me, ls, toast, modal, nav, route, setTitle, reveal, sid, buyItem, confirmBox, guardWatch, guardOff, wasBack, draft, afterLogin, slideIn, glassSelect } from './core.js';
 import { productCard, skeletons, lineEl, shipBar, priceNow, syncFromPrice } from './ui.js';
 import { faqList } from './pages1.js';
 
@@ -195,10 +195,10 @@ route(/^\/checkout$/, async (view, m, params) => {
 /* ================= ORDER PAGE ================= */
 
 /* an order line: photo, name, qty x price; clicking opens the product page (only while it is on sale) */
-const itemRow = i => {
+const itemRow = (i, plain) => {
   const img = i.image_url ? h('img', { class: 'oi-img', src: i.image_url, alt: '', width: 56, height: 56, loading: 'lazy' }) : h('div', { class: 'oi-img ph' });
   const parts = [img, h('div', { class: 'oi-body' }, h('div', { class: 'oi-name' }, i.name), i.variant_name ? h('div', { class: 'muted small' }, i.variant_name) : null, h('div', { class: 'muted small' }, `Qty ${i.qty} × ${money(i.price)}`)), h('b', { class: 'small' }, money(i.price * i.qty))];
-  return i.slug ? h('a', { class: 'oi link', href: `/p/${i.slug}`, title: 'Open product' }, ...parts) : h('div', { class: 'oi' }, ...parts);
+  return i.slug && !plain ? h('a', { class: 'oi link', href: `/p/${i.slug}`, title: 'Open product' }, ...parts) : h('div', { class: 'oi' }, ...parts);
 };
 const STEPS = [['placed', 'Order placed'], ['confirmed', 'Confirmed'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
 route(/^\/order\/([A-Za-z0-9-]+)$/, async (view, m, q) => {
@@ -262,12 +262,30 @@ route(/^\/order\/([A-Za-z0-9-]+)$/, async (view, m, q) => {
   }
   await load();
 });
-function successMark() { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 92 92'); s.setAttribute('class', 'okmark'); s.innerHTML = '<circle cx="46" cy="46" r="41"/><path d="M27 48l13 13 25-29"/>'; return s; }
+function successMark() {
+  const w = h('div', { class: 'okwrap', 'aria-hidden': 'true' }, h('i', { class: 'okring r1' }), h('i', { class: 'okring r2' }));
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 92 92'); s.setAttribute('class', 'okmark');
+  s.innerHTML = '<defs><linearGradient id="okg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb98a"/><stop offset="1" stop-color="#2f7bf0"/></linearGradient></defs><circle class="okbg" cx="46" cy="46" r="41"/><circle class="okc" cx="46" cy="46" r="41"/><path d="M27 48l13 13 25-29"/>';
+  w.append(s); for (let k = 0; k < 8; k++) w.append(h('i', { class: 'oksp', style: { '--a': k * 45 + 'deg', '--d': (k % 2 ? 62 : 76) + 'px', animationDelay: (.55 + k * .02) + 's' } }));
+  return w;
+}
 function confetti() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const c = h('div', { class: 'confetti', 'aria-hidden': 'true' }), colors = ['#e8a92b', '#1f8a4c', '#3b5bdb', '#d6336c', '#1d1d1f'];
-  for (let i = 0; i < 46; i++) c.append(h('i', { style: { left: Math.random() * 100 + '%', background: colors[i % colors.length], animationDuration: 1.8 + Math.random() * 1.8 + 's', animationDelay: Math.random() * .5 + 's', '--dx': (Math.random() * 160 - 80) + 'px' } }));
-  document.body.append(c); setTimeout(() => c.remove(), 4500);
+  setTimeout(() => {
+    const mk = document.querySelector('.okmark'); if (!mk) return;
+    const r = mk.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    const lite = document.documentElement.classList.contains('lite'), n = lite ? 16 : 44;
+    const colors = ['#2f7bf0', '#7b61ff', '#3fb98a', '#6ec6ff', '#ff7ab6', '#1b2a4a', '#ffffff'];
+    const c = h('div', { class: 'confetti', 'aria-hidden': 'true' }); document.body.append(c);
+    for (let i = 0; i < n; i++) {
+      const el = h('i', { style: { left: ox + 'px', top: oy + 'px', background: colors[i % colors.length], borderRadius: i % 3 === 0 ? '50%' : i % 3 === 1 ? '2px' : '1px 6px', width: (6 + Math.random() * 6) + 'px', height: (i % 3 === 2 ? 4 : 6 + Math.random() * 8) + 'px' } });
+      c.append(el);
+      const ang = Math.random() * Math.PI * 2, pw = 90 + Math.random() * 190, dx = Math.cos(ang) * pw, dy = Math.sin(ang) * pw * .8 - 70, fall = 160 + Math.random() * 280, rot = (Math.random() * 900 - 450);
+      if (!el.animate) { el.remove(); continue; }
+      el.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot / 2}deg) scale(1)`, opacity: 1, offset: .38, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${dx * 1.15}px,${dy + fall}px) rotate(${rot}deg) scale(.9)`, opacity: 0 }], { duration: 1700 + Math.random() * 900, delay: Math.random() * 150, fill: 'forwards', easing: 'cubic-bezier(.4,0,.8,.6)' });
+    }
+    setTimeout(() => c.remove(), 3200);
+  }, 380);
 }
 
 /* ================= TRACK ================= */
@@ -290,7 +308,7 @@ function trackCard(q) {
   return h('div', { class: 'card stack glass-card', style: { maxWidth: '480px' } }, h('h3', null, t('track')), h('p', { class: 'muted small' }, 'Enter your order number and the mobile number used for the order.'), field(t('order_no'), n), field(t('phone'), ph),
     h('button', { class: 'btn', onclick: async e => { try { const r = await busy(e.currentTarget, () => api('/track', { method: 'POST', body: { number: n.value, phone: ph.value } })); nav(`/order/${r.order.number}?t=${r.token}`); } catch (x) { toast(x.message, { err: true }); } } }, t('find')));
 }
-const ordersList = list => list.length ? h('div', { class: 'stack' }, list.map(o => h('div', { class: 'card ocard glass-card' }, h('a', { class: 'row between ohead', href: `/order/${o.number}?t=${o.token}`, style: { textDecoration: 'none' } }, h('div', null, h('b', null, o.number), h('div', { class: 'muted small' }, new Date(o.placed_at).toLocaleDateString('en-IN', { dateStyle: 'medium' }))), h('div', { style: { textAlign: 'right' } }, h('b', null, money(o.total)), h('div', { class: 'badge soft st-' + o.status }, o.status.replace(/_/g, ' ')))), h('div', { class: 'oitems' }, o.items.map(itemRow))))) : h('div', { class: 'empty' }, icon('box'), h('p', null, 'No orders yet.'));
+const ordersList = list => list.length ? h('div', { class: 'stack' }, list.map(o => h('div', { class: 'card ocard glass-card oclick', onclick: e => { if (e.target.closest('a,button')) return; nav(`/order/${o.number}?t=${o.token}`); } }, h('a', { class: 'row between ohead', href: `/order/${o.number}?t=${o.token}`, style: { textDecoration: 'none' } }, h('div', null, h('b', null, o.number), h('div', { class: 'muted small' }, new Date(o.placed_at).toLocaleDateString('en-IN', { dateStyle: 'medium' }))), h('div', { style: { textAlign: 'right' } }, h('b', null, money(o.total)), h('div', { class: 'badge soft st-' + o.status }, o.status.replace(/_/g, ' ')))), h('div', { class: 'oitems' }, o.items.map(i => itemRow(i, true))), h('a', { class: 'ofoot', href: `/order/${o.number}?t=${o.token}` }, h('span', null, 'View order details'), icon('chev'))))) : h('div', { class: 'empty' }, icon('box'), h('p', null, 'No orders yet.'));
 
 /* /orders : My orders + Track order tabs (guests only see Track) */
 async function ordersPage(view, q, forceTrack) {
@@ -313,6 +331,7 @@ route(/^\/wishlist$/, async view => {
 /* /account and /login: log in, or send a logged-in person to the right page */
 route(/^\/(account|login)$/, async view => {
   if (!me.customer) { setTitle(t('account')); return loginView(view); }
+  if (wasBack() && history.length > 1) { history.go(-1); return; } // pressed Back onto a redirect page: keep going back instead of bouncing to My orders again
   const hs = location.hash.slice(1); const to = hs === 'wishlist' ? '/wishlist' : hs === 'profile' || hs === 'addresses' ? '/profile' + (hs === 'addresses' ? '#addresses' : '') : '/orders';
   nav(to, true);
 });
@@ -427,7 +446,7 @@ function loginView(view, opt = {}) {
     }
   };
   if (me.customer && (!me.customer.first_name || !me.customer.phone)) step = 3;
-  paint(); view.append(wrapEl); guardWatch(wrapEl, () => step === 2);
+  paint(); view.append(wrapEl); guardWatch(wrapEl, () => step === 2 || step === 3, false, { title: 'Finish your account setup?', text: 'Your name and mobile number are still needed to deliver your orders. If you leave now, you will have to add them later.', ok: 'Leave anyway', cancel: 'Continue setup' });
 }
 route(/^\/reset$/, async (view, m, q) => {
   const pw = h('input', { class: 'inp', type: 'password', autocomplete: 'new-password' });
