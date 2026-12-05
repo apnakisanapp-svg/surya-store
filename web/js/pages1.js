@@ -1,5 +1,6 @@
 import { BOOT, h, $, $$, clear, icon, t, tr, lang, bus, api, money, cart, wish, me, ls, toast, modal, nav, route, setTitle, reveal, recentlyViewed, sid, debounce, pushOverlay, releaseOverlay, buyItem, wasBack, pagesSeen, glassSelect, guardWatch } from './core.js';
 import { heartBurst } from './motion.js';
+import { shareBloom } from './glassfx.js';
 import { pctBadge, fillPrice, tweenNum, productCard, skeletons, stars, addToCart, openCart } from './ui.js';
 
 const sec = (title, link, body, cls = '') => h('section', { class: 'section rev ' + cls }, h('div', { class: 'wrap' }, h('div', { class: 'sec-head' }, h('h2', null, title), link), body));
@@ -270,7 +271,7 @@ route(/^\/p\/([^/]+)$/, async (view, m) => {
   pinInp.addEventListener('keydown', e => { if (e.key === 'Enter') checkPin(); });
   const heartB = h('button', { class: 'ibtn' + (wish.has(p.id) ? ' on' : ''), style: { border: '1px solid var(--line)' }, 'aria-label': 'Wishlist', onclick: () => { const on = !wish.has(p.id); heartB.style.color = on ? '#d6336c' : ''; if (on) heartBurst(heartB); toast(on ? 'Saved to wishlist' : 'Removed from wishlist'); wish.toggle(p.id); } }, icon('heart'));
   if (wish.has(p.id)) heartB.style.color = '#d6336c';
-  const shareB = h('button', { class: 'ibtn', style: { border: '1px solid var(--line)' }, 'aria-label': t('share'), onclick: async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: tr(p, 'name'), url }); } catch { /* cancelled */ } } else { try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { /* */ } } } }, icon('share'));
+  const shareB = h('button', { class: 'ibtn', style: { border: '1px solid var(--line)' }, 'aria-label': t('share'), onclick: () => shareBloom(shareB, { title: tr(p, 'name'), url: location.origin + location.pathname }) }, icon('share'));
   let stickyBtn, stickyPrice;
   const RU = p.rules || {};
   const retShort = RU.ret_rule === 'none' ? 'No return (damaged items still handled)' : ({ replacement: 'replacement', refund: 'refund', either: 'replacement or refund', exchange: 'exchange' }[RU.ret_rule] ? `${RU.ret_days}-day ${({ replacement: 'replacement', refund: 'refund', either: 'replacement or refund', exchange: 'exchange' })[RU.ret_rule]}` : `Easy ${BOOT.returns.window_days || 7}-day replacement`);

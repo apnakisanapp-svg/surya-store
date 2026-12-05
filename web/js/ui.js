@@ -1,5 +1,6 @@
 import { BOOT, h, $, $$, clear, icon, t, tr, lang, setLang, bus, api, money, cart, wish, me, ls, toast, drawer, modal, nav, debounce, sid, pushOverlay, releaseOverlay, confirmBox, guardOff } from './core.js';
 import { atcFx, heartBurst } from './motion.js';
+import { copyFx } from './glassfx.js';
 
 /* ---------- logo ---------- */
 let LOGO_N = 0;
@@ -294,7 +295,7 @@ export function welcomePopup() {
   setTimeout(() => {
     if (document.querySelector('.modal') || ls.get('sy_welcome')) return; ls.set('sy_welcome', 1);
     const m = modal(h('div', { class: 'stack center' }, h('h2', null, (lang() === 'hi' && W.title_hi) || W.title), h('p', { class: 'muted' }, (lang() === 'hi' && W.text_hi) || W.text),
-      W.code ? h('button', { class: 'copy', onclick: () => { navigator.clipboard && navigator.clipboard.writeText(W.code).catch(() => {}); toast(t('copied')); } }, W.code) : null, h('div', null, h('button', { class: 'btn', onclick: () => { m.close(); nav('/shop'); } }, t('shop')))));
+      W.code ? h('button', { class: 'copy', onclick: e => { copyFx(W.code, e.currentTarget); } }, W.code) : null, h('div', null, h('button', { class: 'btn', onclick: () => { m.close(); nav('/shop'); } }, t('shop')))));
   }, Math.max(3, W.delay_s || 12) * 1000);
 }
 export function exitIntent() {

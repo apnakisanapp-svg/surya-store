@@ -211,6 +211,18 @@ export function drawer(title, body, footer, { side = 'right', cls = '', onClose 
 }
 
 /* ---------- glass confirm dialog (replaces the browser's confirm box) ---------- */
+/* press and hold to confirm: a red glass fill grows while you hold; letting go early cancels it */
+function holdBtn(label, onDone, ms = 900) {
+  const fill = h('i', { class: 'hd-fill' }), b = h('button', { class: 'btn danger hd', type: 'button' }, fill, h('span', { class: 'hd-t' }, label));
+  let t0 = 0, raf = 0, on = false;
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); fill.style.transform = `scaleX(${p})`; if (p >= 1) { on = false; b.classList.remove('holding'); b.classList.add('hd-ok'); try { navigator.vibrate && navigator.vibrate(25); } catch { /* */ } onDone(); } else raf = requestAnimationFrame(tick); };
+  const start = e => { if (on || e.button) return; on = true; t0 = performance.now(); b.classList.add('holding'); fill.style.transition = ''; raf = requestAnimationFrame(tick); };
+  const stop = () => { if (!on) return; on = false; cancelAnimationFrame(raf); b.classList.remove('holding'); fill.style.transition = 'transform .28s cubic-bezier(.34,1.56,.64,1)'; fill.style.transform = 'scaleX(0)'; };
+  b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop));
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); onDone(); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  return b;
+}
 export function confirmBox({ title = 'Are you sure?', text = '', ok = 'Yes', cancel = 'No', danger = false, reasons = null } = {}) {
   return new Promise(res => {
     let done = false, pick = reasons ? reasons[0] : null, other = null;
@@ -221,7 +233,7 @@ export function confirmBox({ title = 'Are you sure?', text = '', ok = 'Yes', can
     const list = reasons ? h('div', { class: 'gc-reasons' }, ...reasons.map((r, k) => h('button', { type: 'button', class: 'gc-r' + (k === 0 ? ' on' : ''), onclick: e => { pick = r; $$('.gc-r', list).forEach(b => b.classList.toggle('on', b === e.currentTarget)); if (other) other.classList.toggle('hide', !/^other/i.test(r)); } }, r))) : null;
     if (reasons && reasons.some(r => /^other/i.test(r))) other = h('textarea', { class: 'inp hide', placeholder: 'Tell us a little more (optional)', maxlength: 200 });
     box.append(h('div', { class: 'gc-ic' + (danger ? ' bad' : '') }, icon(danger ? 'warn' : 'info')), h('h3', null, title), text ? h('p', { class: 'muted' }, text) : null, list, other,
-      h('div', { class: 'gc-btns' }, h('button', { class: 'btn ghost', onclick: () => close(false) }, cancel), h('button', { class: 'btn' + (danger ? ' danger' : ''), onclick: () => close(reasons ? ((/^other/i.test(pick) && other && other.value.trim()) ? 'Other: ' + other.value.trim() : pick) : true) }, ok)));
+      h('div', { class: 'gc-btns' }, h('button', { class: 'btn ghost', onclick: () => close(false) }, cancel), danger && !reasons ? holdBtn('Hold to ' + ok.toLowerCase(), () => close(true)) : h('button', { class: 'btn' + (danger ? ' danger' : ''), onclick: () => close(reasons ? ((/^other/i.test(pick) && other && other.value.trim()) ? 'Other: ' + other.value.trim() : pick) : true) }, ok)));
     ov = pushOverlay(() => fin(false));
     scrim.addEventListener('click', () => close(false)); document.addEventListener('keydown', esc);
     document.body.append(scrim, box); requestAnimationFrame(() => { scrim.classList.add('on'); box.classList.add('on'); });

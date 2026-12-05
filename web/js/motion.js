@@ -41,3 +41,24 @@ export function heartBurst(el) {
   }
   setTimeout(() => box.remove(), 1700);
 }
+
+/* Quantity stepper: the number rolls up or down, a small "+1" / "-1" floats off the pill, the pressed cap pops.
+   One delegated listener covers the product bar and the cart. At the limit the pill gives a little shake. */
+{
+  const before = new WeakMap();
+  const isLite = () => document.documentElement.classList.contains('lite');
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.qty button'); const n = b && b.parentElement.querySelector('span'); if (n) before.set(b.parentElement, n.textContent); }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.qty button'); if (!b || !b.animate || isLite()) return;
+    const q = b.parentElement, n = q.querySelector('span'); if (!n) return;
+    const was = before.get(q), now = n.textContent, plus = b === q.lastElementChild;
+    b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)', offset: .35 }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    if (was === now) { q.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${plus ? 5 : -5}px)` }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 320 }); return; }
+    const dir = (+now > +was) ? 1 : -1; n.style.display = 'inline-block';
+    n.animate([{ transform: `translateY(${dir * 60}%) scale(.8)`, opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
+    const r = q.getBoundingClientRect(), fx = document.createElement('i'); fx.className = 'qfx'; fx.textContent = dir > 0 ? '+1' : '−1';
+    fx.style.left = (r.left + r.width / 2) + 'px'; fx.style.top = (r.top - 2) + 'px'; document.body.append(fx);
+    const a = fx.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-12px) scale(1.1)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-26px) scale(1)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    a.onfinish = () => fx.remove();
+  });
+}
