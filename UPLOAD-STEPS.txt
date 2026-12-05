@@ -1,15 +1,11 @@
-RELEASE 21 = SAB KUCH EK SAATH (Release 17 se 20 + My Orders naya design)
-Ye zip purani sab files ko sahi karta hai. Is ek zip ko hi upload karo.
-
-1. Zip ko KHALI folder me extract karo (web, src, test teen folder dikhenge).
+RELEASE 22 - Slide to confirm order (COD + UPI dono)
+Pehle Release 21 upload ho chuka hona chahiye.
+1. Zip khali folder me extract karo (web aur test folder).
 2. https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
-3. Teeno folder (web, src, test) drag karo. Page par ye paths dikhne chahiye:
-   web/css/glass.css, web/css/lite.css, web/js/perf-boot.js, web/js/pages1.js,
-   web/js/pages2.js, web/js/ui.js, web/js/core.js, web/js/motion.js,
-   src/shared/push.js, src/shared/notify.js, test/run.js
-4. Commit changes dabao.
-5. AWS terminal (ubuntu@...):
-   cd ~/surya-store && git pull
+3. "web" aur "test" folder drag karo. Page par ye paths dikhne chahiye:
+   web/js/slider.js (NAYI), web/js/pages2.js, web/css/glass.css, web/css/lite.css, test/run.js
+4. Commit changes.
+5. AWS: cd ~/surya-store && git pull
    sudo systemctl restart surya
    sudo systemctl is-active surya
-6. Site par Ctrl+F5, phone me site band karke dobara kholo.
+6. Ctrl+F5 (phone me site band karke dobara kholo).

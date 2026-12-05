@@ -3,6 +3,7 @@ import { attr as trackAttr } from './track.js';
 import { BOOT, h, $, $$, clear, icon, t, tr, lang, bus, api, money, cart, wish, me, ls, toast, modal, nav, route, setTitle, reveal, sid, buyItem, confirmBox, guardWatch, guardOff, wasBack, draft, afterLogin, slideIn, glassSelect } from './core.js';
 import { productCard, skeletons, lineEl, shipBar, priceNow, syncFromPrice } from './ui.js';
 import { faqList } from './pages1.js';
+import { slideConfirm } from './slider.js';
 
 const gwrap = (...k) => h('div', { class: 'wrap gpage', style: { paddingTop: '28px', paddingBottom: '20px' } }, h('i', { class: 'g-orb a' }), h('i', { class: 'g-orb b' }), ...k);
 const wrap = (...k) => h('div', { class: 'wrap', style: { paddingTop: '28px', paddingBottom: '20px' } }, ...k);
@@ -159,16 +160,23 @@ route(/^\/checkout$/, async (view, m, params) => {
   function stepReview() {
     paintSteps(); clear(body);
     const pol = (s, label) => h('a', { class: 'link', href: `/policy/${s}`, target: '_blank', rel: 'noopener' }, label);
-    const termsErr = h('div', { class: 'err-text hide' }), btn = h('button', { class: 'btn gl-place', onclick: async () => {
+    const termsErr = h('div', { class: 'err-text hide' });
+    // returns true when the order went through, false when the customer has to fix something first
+    const place = async () => {
       F.terms = true;
-      if (coupon) { await reprice(); if (price && price.coupon && !price.coupon.ok) { const why = price.coupon.message; coupon = ''; ls.del('sy_coupon'); await reprice(); toast(`${why} Coupon hata diya, nayi price ${money(price.total)}. Dekh ke dobara Place order dabao.`, { err: true }); stepReview(); return; } }
-      if (price.needs_safety_ack && !F.safety) { toast('Please confirm the safety instructions.', { err: true }); return; }
-      try { await busy(btn, async () => {
+      if (coupon) { await reprice(); if (price && price.coupon && !price.coupon.ok) { const why = price.coupon.message; coupon = ''; ls.del('sy_coupon'); await reprice(); toast(`${why} Coupon hata diya, nayi price ${money(price.total)}. Dekh ke dobara slide karo.`, { err: true }); stepReview(); return false; } }
+      if (price.needs_safety_ack && !F.safety) { toast('Please tick the safety box first.', { err: true }); return false; }
+      try {
         const r = await api('/orders', { method: 'POST', body: { items: payload(), attr: trackAttr(), coupon, method: F.method, gift: F.gift, gift_message: F.gift_message, note: F.note, lang: lang(), email: F.email || undefined, save_address: !!me.customer, address: { name: F.name, phone: F.phone, line1: F.line1, line2: F.line2, landmark: F.line2, pincode: F.pincode, city: F.city, district: F.district, state: F.state }, consents: { terms: true, safety: F.safety, marketing: !!(me.customer && me.customer.marketing_optin) } } });
         if (BUY) buyItem.clear(); else cart.clear(); ls.del('sy_coupon'); draft.del(DKEY); guardOff(); ls.set('sy_last_order', { n: r.number, t: r.token });
         nav(`/order/${r.number}?t=${r.token}&new=1`);
-      }); } catch (e) { toast(e.message, { err: true }); if (e.data && e.data.out_of_stock) { dir = 1; step = 3; stepPay(); } }
-    } }, `${t('place')} · ${money(price.total)}`);
+        return true;
+      } catch (e) { toast(e.message, { err: true }); if (e.data && e.data.out_of_stock) { dir = 1; step = 3; stepPay(); } }
+      return false;
+    };
+    const adv = F.method === 'cod' && price.cod && price.cod.advance > 0;
+    const slider = slideConfirm({ label: `Slide to confirm · ${money(price.total)}`, onConfirm: place });
+    const slNote = h('div', { class: 'slc-note' }, F.method === 'cod' ? (adv ? 'Next: pay the advance by UPI' : 'Pay when it arrives') : 'Next: pay by UPI');
     const a = F;
     body.append(h('div', { class: 'card stack' }, h('h3', null, t('review')),
       h('div', { class: 'row between', style: { alignItems: 'start' } }, h('div', { class: 'small' }, h('b', null, a.name), h('br'), a.line1, a.line2 ? ', ' + a.line2 : '', h('br'), `${a.city}${a.district && a.district !== a.city ? ', ' + a.district : ''}, ${a.state} - ${a.pincode}`, h('br'), a.phone, a.email ? h('span', null, h('br'), a.email) : null), h('button', { class: 'link', style: { background: 'none', border: 0, cursor: 'pointer' }, onclick: () => { dir = 1; step = 2; stepAddress(); toTop(); } }, 'Edit')),
@@ -186,7 +194,7 @@ route(/^\/checkout$/, async (view, m, params) => {
       price.needs_safety_ack || price.has_battery ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: F.safety, onchange: e => { F.safety = e.target.checked; } }), h('span', null, t('safety_ok'), ' (', pol('safety', 'Safety'), ').')) : null,
       h('p', { class: 'muted small' }, `Easy ${BOOT.returns.window_days || 7}-day replacement on damaged or defective items.`),
       h('p', { class: 'muted small co-fine' }, 'By placing the order you agree to our ', pol('terms', 'Terms'), ', ', pol('privacy', 'Privacy Policy'), ' and ', pol('returns', 'Return Policy'), '.'),
-      h('div', { class: 'co-nav' }, h('button', { class: 'btn gl-back', onclick: () => goStep(3) }, icon('chevl'), t('back')), btn)));
+      h('div', { class: 'co-nav co-slide' }, h('button', { class: 'btn gl-back gl-back-i', 'aria-label': t('back'), onclick: () => goStep(3) }, icon('chevl')), h('div', { class: 'slc-wrap' }, slider, slNote))));
   }
   // polyfill small helper: pol(slug) returns an <a> factory
   stepContact(); await reprice();

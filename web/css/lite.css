@@ -183,3 +183,5 @@ html.lite .bbar,html.lite .buybar{background:linear-gradient(120deg,rgba(222,238
 html.lite .toast{background:linear-gradient(120deg,rgba(236,244,255,.97),rgba(240,236,255,.95))}
 
 html.lite .okwrap::before,html.lite .okring{display:none}
+html.lite .slc{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(120deg,rgba(226,240,255,.96),rgba(238,232,255,.94) 55%,rgba(224,246,240,.96))}
+html.lite .slc>.slc-txt .slc-t{animation:none;background:none;-webkit-text-fill-color:var(--ink)}
