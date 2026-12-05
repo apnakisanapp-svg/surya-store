@@ -19,7 +19,7 @@ function orderPlaced(o) {
   const pay = o.payment_method === 'upi' ? 'UPI (waiting for payment)' : 'Cash on delivery';
   send(`🛒 New order ${o.number}\nAmount: ${inr(Number(o.total) + Number(o.upi_adjust || 0))}\nPayment: ${pay}\nCustomer: ${o.name || ''}`);
 }
-function paymentSubmitted(o, utr) {
-  send(`💸 Payment submitted for ${o.number}\nPay amount: ${inr(o.pay_amount != null ? o.pay_amount : o.total)}\nUTR: ${utr}\nCheck your bank, then open Admin → Orders → Payment received.`);
+function paymentSubmitted(o, utr, edited) {
+  send(`💸 ${edited ? 'Payment details UPDATED' : 'Payment submitted'} for ${o.number}\nPay amount: ${inr(o.pay_amount != null ? o.pay_amount : o.total)}\nUTR: ${utr}\nCheck your bank, then open Admin → Orders → Payment received.`);
 }
 module.exports = { enabled, send, orderPlaced, paymentSubmitted };

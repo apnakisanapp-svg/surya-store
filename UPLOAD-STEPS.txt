@@ -1,11 +1,23 @@
-RELEASE 22 - Slide to confirm order (COD + UPI dono)
-Pehle Release 21 upload ho chuka hona chahiye.
-1. Zip khali folder me extract karo (web aur test folder).
+SURYA RELEASE 24 (cumulative: isme Release 17 se 24 tak sab hai)
+
+GITHUB PAR UPLOAD (Windows / phone browser)
+1. Is zip ko khali folder me Extract karo.
 2. https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
-3. "web" aur "test" folder drag karo. Page par ye paths dikhne chahiye:
-   web/js/slider.js (NAYI), web/js/pages2.js, web/css/glass.css, web/css/lite.css, test/run.js
-4. Commit changes.
-5. AWS: cd ~/surya-store && git pull
-   sudo systemctl restart surya
-   sudo systemctl is-active surya
-6. Ctrl+F5 (phone me site band karke dobara kholo).
+3. Extract kiye hue FOLDERS (src, web, test) drag karo. Page par paths dikhne chahiye, jaise web/js/pages2.js aur src/shared/orders.js.
+4. Neeche "Commit changes" dabao.
+
+AWS TERMINAL (ubuntu@...)
+cd ~/surya-store && git pull
+sudo systemctl restart surya
+sudo systemctl is-active surya      (active aana chahiye)
+
+PHIR: site par Ctrl+F5, phone par site band karke dubara kholo.
+Note: database me naya column (utr_edits) restart par apne aap ban jayega.
+
+NAYA KYA HAI
+- Checkout, login, search, profile me neeche ka nav bar nahi dikhta.
+- Slide to confirm: graphite glass + halka hara fill, chalta arrow.
+- UPI UTR bhejne ke baad: tick, English + Hindi message (7 din me full refund), 3-step timeline, WhatsApp/email.
+- UTR / screenshot galat ho to 3 baar edit. Admin order me history dikhti hai, tumhe alert "Payment details updated".
+- Order success animation lamba (~5 sec, do confetti wave).
+- Cancel order dialog me "Other" box ab smooth khulta hai, dialog jhatka nahi khata.

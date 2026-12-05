@@ -256,6 +256,7 @@ function setStatus(orderId, to, { actor = 'system', note = '', reason = '', forc
   return o;
 }
 
+const MAX_UTR_EDITS = 3;
 function submitUTR(order, utr, screenshotFile) {
   if (order.payment_method !== 'upi' && !hasAdvance(order)) throw bad('This order does not need an online payment.');
   if (order.status === 'cancelled') throw bad('This order was cancelled. Please place a new order.');
@@ -264,9 +265,12 @@ function submitUTR(order, utr, screenshotFile) {
   if (!isUTR(u)) throw bad('Enter the transaction ID (UTR) from your UPI app. It is 12 digits or letters.');
   const used = db.prepare("SELECT 1 FROM orders WHERE utr=? AND id<>? AND payment_status IN ('submitted','verified')").get(u, order.id);
   if (used) throw bad('This transaction ID was already used for another order.');
-  db.prepare("UPDATE orders SET utr=?, payment_status='submitted', payment_screenshot=COALESCE(?,payment_screenshot), updated_at=? WHERE id=?").run(u, screenshotFile || null, now(), order.id);
-  addEvent(order.id, order.status, `Customer submitted UTR ${u}`, 'customer');
-  try { notify.paymentSubmitted({ ...order, pay_amount: payAmount(order) }, u); push.paymentSubmitted({ ...order, pay_amount: payAmount(order) }, u); } catch (e) { /* alerts are optional */ }
+  const isEdit = order.payment_status === 'submitted' && !!order.utr, edits = Number(order.utr_edits) || 0;
+  if (isEdit && edits >= MAX_UTR_EDITS) throw bad('You have already changed these details 3 times. Please contact us if something is still wrong.');
+  db.prepare("UPDATE orders SET utr=?, payment_status='submitted', payment_screenshot=COALESCE(?,payment_screenshot), utr_edits=?, updated_at=? WHERE id=?").run(u, screenshotFile || null, isEdit ? edits + 1 : edits, now(), order.id);
+  addEvent(order.id, order.status, isEdit ? `Customer changed payment details: UTR ${order.utr} -> ${u}${screenshotFile ? ' (new screenshot)' : ''} (change ${edits + 1} of ${MAX_UTR_EDITS})` : `Customer submitted UTR ${u}`, 'customer');
+  try { const po = { ...order, pay_amount: payAmount(order) }; notify.paymentSubmitted(po, u, isEdit); push.paymentSubmitted(po, u, isEdit); } catch (e) { /* alerts are optional */ }
+  return { edited: isEdit, edits_left: MAX_UTR_EDITS - (isEdit ? edits + 1 : edits) };
 }
 
 function verifyPayment(orderId, actor, ok, note) {
@@ -331,7 +335,7 @@ function serializeForCustomer(o) {
     address: jparse(o.address, {}), subtotal: o.subtotal, discount: o.discount, coupon_code: o.coupon_code, shipping: o.shipping, cod_fee: o.cod_fee, gift_fee: o.gift_fee, advance: Number(o.advance_amount) || 0, advance_status: o.advance_status || null, pay_now: payAmount(o), due_on_delivery: o.payment_method === 'cod' ? dueOnDelivery(o) : 0, total: o.total,
     gst_amount: o.gst_amount, utr: o.utr, courier: o.courier, tracking_no: o.tracking_no, tracking_url: o.tracking_url, placed_at: o.placed_at, expires_at: o.expires_at,
     delivered_at: o.delivered_at, cancel_reason: o.cancel_reason, items, events, requests: reqs, can_request: canRequest, allowed_requests: allowed, return_window_days: windowDays, all_no_return: items.length > 0 && items.every(i => i.ret_rule === 'none'),
-    invoice_no: o.invoice_no, cod_confirmed: !!o.cod_confirmed,
+    utr_edits_left: Math.max(0, MAX_UTR_EDITS - (Number(o.utr_edits) || 0)), has_shot: !!o.payment_screenshot, invoice_no: o.invoice_no, cod_confirmed: !!o.cod_confirmed,
   };
 }
 

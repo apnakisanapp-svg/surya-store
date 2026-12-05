@@ -208,8 +208,8 @@ api.post('/orders/:number/utr', lim(15, 15), upload.single('screenshot'), asyncH
   const o = orderAccess(req);
   let shot = null;
   if (req.file && settings.get('payments').upi_screenshot) shot = await images.processPrivate(req.file.buffer);
-  orders.submitUTR(o, req.body?.utr, shot);
-  res.json({ ok: true, message: 'Thank you. We will check your payment and confirm your order shortly.' });
+  const r = orders.submitUTR(o, req.body?.utr, shot);
+  res.json({ ok: true, edited: r.edited, edits_left: r.edits_left, message: r.edited ? 'Details updated. We will check them shortly.' : 'Thank you. We will check your payment and confirm your order shortly.' });
 }));
 api.post('/orders/:number/cancel', lim(15, 10), asyncH((req, res) => {
   const o = orderAccess(req);

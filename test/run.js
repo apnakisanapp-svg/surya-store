@@ -238,6 +238,7 @@ const order = (pid, qty, method = 'upi') => pj('/orders', { method: 'POST', body
     await aj('/products/' + pid, { method: 'PUT', body: { stock: 0, preorder: true } });
     d = (await pj('/products/' + slug))[1]; ok((d.product || d).stock_state === 'preorder', 'pre-order ticked + stock 0 shows Pre-order');
     await aj('/products/' + pid, { method: 'PUT', body: { stock: 20, preorder: false } }); }
+  { const gj = await fetch(PUB + '/js/glassfx.js'); const gt = await gj.text(); ok(gj.status === 200 && /shareBloom/.test(gt) && /copyFx/.test(gt), 'glassfx: share bloom and copy effect are served'); }
   { const sj = await fetch(PUB + '/js/slider.js'); const st = await sj.text(); ok(sj.status === 200 && /slideConfirm/.test(st), 'slider: slide-to-confirm script is served'); }
   { const mj = await fetch(PUB + '/js/motion.js'); const mt = await mj.text(); ok(mj.status === 200 && /atcFx/.test(mt), 'motion: motion.js is served'); const cs = await (await fetch(PUB + '/css/app.css')).text(); ok(/fxatc/.test(cs) && /heartpop/.test(cs) && /fxland/.test(cs), 'motion: add-to-cart, heart and cart-landing animations are in the stylesheet'); }
   { const b0 = (await pj('/bootstrap'))[1]; ok((b0.store || {}).anim_mode === 'auto', 'light mode: default is Auto');

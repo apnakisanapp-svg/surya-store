@@ -185,3 +185,10 @@ html.lite .toast{background:linear-gradient(120deg,rgba(236,244,255,.97),rgba(24
 html.lite .okwrap::before,html.lite .okring{display:none}
 html.lite .slc{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(120deg,rgba(226,240,255,.96),rgba(238,232,255,.94) 55%,rgba(224,246,240,.96))}
 html.lite .slc>.slc-txt .slc-t{animation:none;background:none;-webkit-text-fill-color:var(--ink)}
+html.lite .srch-sug>a{animation:none}
+html.lite .qty,html.lite .cpfx{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Release 24 lite */
+html.lite .slc::after,html.lite .slc-puck svg,html.lite .okglow,html.lite .pst li::before{animation:none}
+html.lite .slc-fill{box-shadow:none}
+html.lite .pst li,html.lite .okh,html.lite .okh2,html.lite .okcard{animation-duration:.01s;animation-delay:0s}

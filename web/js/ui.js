@@ -138,7 +138,9 @@ export function buildChrome(root) {
     const o = links[2]; if (o && o.tagName === 'A') o.setAttribute('href', ordersUrl());
   };
   const onProd = p => document.body.classList.toggle('on-product', /^\/p\/[^/]+/.test(p || location.pathname));
-  bus.on('route', p => onProd(p)); onProd(location.pathname);
+  const NONAV = /^\/(checkout|login|reset|search|profile)(\/|$)/;
+  const onNoNav = p => document.body.classList.toggle('no-nav', NONAV.test(p || location.pathname));
+  bus.on('route', p => { onProd(p); onNoNav(p); }); onProd(location.pathname); onNoNav(location.pathname);
   bus.on('route', mark); mark(location.pathname);
   root.append(bar);
 

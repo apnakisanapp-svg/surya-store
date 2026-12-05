@@ -70,7 +70,7 @@ function orderCard(o) {
     actions, data: { orderId: o.id, outboxId: wa ? wa.id : null, wa: wa ? wa.link : null }, publicBody: 'Open the app to see the details.' };
 }
 const orderPlaced = o => later(() => { const row = orderRow(o.id) || o; const up = row.payment_method === 'upi'; send('order', { title: up ? `🛒 New UPI order ${inr(row.total)} · payment pending` : `🛒 New order ${inr(row.total)}`, ...orderCard(row) }); });
-const paymentSubmitted = (o, utr) => later(() => { const row = orderRow(o.id) || o; send('payment', { title: `💸 Payment to check ${inr(row.pay_amount != null ? row.pay_amount : row.total)}`, ...orderCard(row), body: orderCard(row).body + `\nUTR ${utr}` }); });
+const paymentSubmitted = (o, utr, edited) => later(() => { const row = orderRow(o.id) || o; send('payment', { title: `${edited ? '✏️ Payment details updated' : '💸 Payment to check'} ${inr(row.pay_amount != null ? row.pay_amount : row.total)}`, ...orderCard(row), body: orderCard(row).body + `\nUTR ${utr}` }); });
 const orderCancelled = (o, why) => later(() => { const row = orderRow(o.id) || o; send('cancel', { title: `✖ Order cancelled ${row.number}`, ...orderCard(row), body: `${row.name || ''}\n${why || ''}`.trim() }); });
 const returnRequested = (o, type) => later(() => { const row = orderRow(o.id) || o; send('ret', { title: `↩ ${type === 'refund' ? 'Refund' : 'Replacement'} request ${row.number}`, ...orderCard(row) }); });
 const lowStock = (name, left) => later(() => send('stock', { title: left > 0 ? `📦 Low stock: ${name}` : `📦 Out of stock: ${name}`, body: left > 0 ? `Only ${left} left.` : 'Sold out. Add stock or hide it.', url: '#/products', tag: 'stock-' + name, actions: [] }));
