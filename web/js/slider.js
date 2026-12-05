@@ -14,14 +14,14 @@ export function slideConfirm({ label, onConfirm }) {
   const puck = h('div', { class: 'slc-puck' }); puck.innerHTML = ARROW;
   const root = h('div', { class: 'slc', role: 'slider', tabindex: '0', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, base, fill, puck);
   let max = 0, x = 0, startX = 0, drag = false, locked = false;
-  const PW = 50, PAD = 5, DONE = 0.9;
+  const PW = 40, PAD = 4, DONE = 0.88;
   const measure = () => { max = Math.max(0, root.clientWidth - PW - PAD * 2); root.style.setProperty('--w', root.clientWidth + 'px'); };
-  const paint = v => { x = Math.max(0, Math.min(max, v)); const p = max ? x / max : 0; puck.style.transform = `translateX(${x}px)`; fill.style.width = (x + PW + PAD * 2 - 6) + 'px'; base.style.opacity = String(Math.max(0, 1 - p * 1.4)); root.setAttribute('aria-valuenow', String(Math.round(p * 100))); };
-  const back = () => { root.classList.add('is-back'); paint(0); fill.style.width = '0px'; base.style.opacity = '1'; setTimeout(() => root.classList.remove('is-back'), 420); };
+  const paint = v => { x = Math.max(0, Math.min(max, v)); const p = max ? x / max : 0; puck.style.transform = `translateX(${x}px)`; fill.style.width = (x + PW + PAD * 2 - 4) + 'px'; base.style.opacity = String(Math.max(0, 1 - p * 1.6)); base.style.transform = `translateX(${p * 18}px)`; root.setAttribute('aria-valuenow', String(Math.round(p * 100))); };
+  const back = () => { root.classList.add('is-back'); paint(0); fill.style.width = '0px'; base.style.opacity = '1'; base.style.transform = ''; setTimeout(() => root.classList.remove('is-back'), 420); };
   const buzz = n => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
   async function complete() {
     if (locked) return; locked = true; measure();
-    root.classList.add('is-back', 'done'); paint(max); fill.style.width = '100%'; buzz(30);
+    root.classList.add('is-back', 'done'); paint(max); fill.style.width = '100%'; buzz(18);
     root.classList.add('is-load'); puck.innerHTML = TICK; root.setAttribute('aria-busy', 'true');
     let ok = false; try { ok = await onConfirm(); } catch { ok = false; }
     if (ok) return; // page is moving on

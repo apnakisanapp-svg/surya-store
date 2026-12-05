@@ -195,7 +195,7 @@ route(/^\/checkout$/, async (view, m, params) => {
       price.needs_safety_ack || price.has_battery ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: F.safety, onchange: e => { F.safety = e.target.checked; } }), h('span', null, t('safety_ok'), ' (', pol('safety', 'Safety'), ').')) : null,
       h('p', { class: 'muted small' }, `Easy ${BOOT.returns.window_days || 7}-day replacement on damaged or defective items.`),
       h('p', { class: 'muted small co-fine' }, 'By placing the order you agree to our ', pol('terms', 'Terms'), ', ', pol('privacy', 'Privacy Policy'), ' and ', pol('returns', 'Return Policy'), '.'),
-      h('div', { class: 'co-nav co-slide' }, h('button', { class: 'btn gl-back gl-back-i', 'aria-label': t('back'), onclick: () => goStep(3) }, icon('chevl')), h('div', { class: 'slc-wrap' }, slider, slNote))));
+      slNote, h('div', { class: 'co-nav co-slide' }, h('button', { class: 'btn gl-back gl-back-i', 'aria-label': t('back'), onclick: () => goStep(3) }, icon('chevl')), h('div', { class: 'slc-wrap' }, slider))));
   }
   // polyfill small helper: pol(slug) returns an <a> factory
   stepContact(); await reprice();
@@ -222,12 +222,12 @@ route(/^\/order\/([A-Za-z0-9-]+)$/, async (view, m, q) => {
   }
   async function paint(o, token) {
     clear(box); clearInterval(timerId); clearTimeout(pollId);
-    const isNew = q.get('new') === '1'; if (isNew) { history.replaceState({}, '', `/order/${num}?t=${token}`); q.delete('new'); } if (isNew) setTimeout(() => bus.emit('ordered'), 2200);
+    const isNew = q.get('new') === '1'; if (isNew) { history.replaceState({}, '', `/order/${num}?t=${token}`); q.delete('new'); } if (isNew) setTimeout(() => bus.emit('ordered'), 1800);
     const cancelled = o.status === 'cancelled', idx = STEPS.findIndex(s => s[0] === (o.status === 'payment_pending' || o.status === 'cod_confirm' ? 'placed' : o.status));
     const needsPay = (o.payment_method === 'upi' || o.advance > 0) && o.status === 'payment_pending';
     const unpaid = needsPay;
     const head = h('div', { class: 'center stack' }, isNew && !cancelled && !unpaid ? successMark() : null, h('h1', { class: isNew && !cancelled && !unpaid ? 'okh' : '', style: { fontSize: 'clamp(1.6rem,4vw,2.4rem)' } }, cancelled ? 'Order cancelled' : unpaid ? (o.payment_status === 'submitted' ? 'Payment details received' : (o.advance > 0 ? `Pay ${money(o.pay_now)} to confirm your order` : 'Almost done: complete your payment')) : isNew ? 'Thank you!' : `Order ${o.number}`), h('p', { class: 'muted' + (isNew && !cancelled && !unpaid ? ' okh2' : '') }, `${o.number} · ${new Date(o.placed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`));
-    if (isNew && !cancelled && !unpaid) { confetti(1); setTimeout(() => confetti(.7), 1500); }
+    if (isNew && !cancelled && !unpaid) confetti(.8);
     box.append(head);
     // payment panel
     if (needsPay && o.payment_status === 'submitted' && !editing) paidPanel(o, token);
@@ -311,9 +311,9 @@ function confetti(sc = 1) {
       c.append(el);
       const ang = Math.random() * Math.PI * 2, pw = 90 + Math.random() * 190, dx = Math.cos(ang) * pw, dy = Math.sin(ang) * pw * .8 - 70, fall = 160 + Math.random() * 280, rot = (Math.random() * 900 - 450);
       if (!el.animate) { el.remove(); continue; }
-      el.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot / 2}deg) scale(1)`, opacity: 1, offset: .38, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${dx * 1.15}px,${dy + fall}px) rotate(${rot}deg) scale(.9)`, opacity: 0 }], { duration: 1700 + Math.random() * 900, delay: Math.random() * 150, fill: 'forwards', easing: 'cubic-bezier(.4,0,.8,.6)' });
+      el.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot / 2}deg) scale(1)`, opacity: 1, offset: .38, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translate(${dx * 1.15}px,${dy + fall}px) rotate(${rot}deg) scale(.9)`, opacity: 0 }], { duration: 1100 + Math.random() * 450, delay: Math.random() * 150, fill: 'forwards', easing: 'cubic-bezier(.4,0,.8,.6)' });
     }
-    setTimeout(() => c.remove(), 3400);
+    setTimeout(() => c.remove(), 1900);
   }, 380);
 }
 

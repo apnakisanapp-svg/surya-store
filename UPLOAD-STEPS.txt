@@ -1,4 +1,4 @@
-SURYA RELEASE 24 (cumulative: isme Release 17 se 24 tak sab hai)
+SURYA RELEASE 25 (cumulative: isme Release 17 se 24 tak sab hai)
 
 GITHUB PAR UPLOAD (Windows / phone browser)
 1. Is zip ko khali folder me Extract karo.
@@ -14,10 +14,9 @@ sudo systemctl is-active surya      (active aana chahiye)
 PHIR: site par Ctrl+F5, phone par site band karke dubara kholo.
 Note: database me naya column (utr_edits) restart par apne aap ban jayega.
 
-NAYA KYA HAI
-- Checkout, login, search, profile me neeche ka nav bar nahi dikhta.
-- Slide to confirm: graphite glass + halka hara fill, chalta arrow.
-- UPI UTR bhejne ke baad: tick, English + Hindi message (7 din me full refund), 3-step timeline, WhatsApp/email.
-- UTR / screenshot galat ho to 3 baar edit. Admin order me history dikhti hai, tumhe alert "Payment details updated".
-- Order success animation lamba (~5 sec, do confetti wave).
-- Cancel order dialog me "Other" box ab smooth khulta hai, dialog jhatka nahi khata.
+NAYA KYA HAI (Release 25)
+- Nav bar chhota (58px) aur steady; peeche rang badalne wala "fake glass" hata diya.
+- Checkout ke last step me slider bilkul nav bar jaisa size, usi jagah.
+- Slider iPhone jaisa smooth: chamakta text, halka hara fill, spring wapas.
+- Cancel/remove: sirf "Hold to cancel" button, tick "Done" animation ke saath; bahar tap ya X se band.
+- Success animation ab ~1.5 sec.
