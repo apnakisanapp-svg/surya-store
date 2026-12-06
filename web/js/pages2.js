@@ -57,7 +57,7 @@ route(/^\/checkout$/, async (view, m, params) => {
   const DKEY = 'checkout' + (BUY ? '_buy' : ''), DF = ['name', 'phone', 'email', 'line1', 'line2', 'pincode', 'city', 'district', 'state', 'gift_message', 'note'];
   const savedTag = h('span', { class: 'saved-tag' });
   let savedT = 0;
-  const saveDraft = () => { const v = {}; DF.forEach(k => { v[k] = F[k]; }); if (!DF.some(k => String(v[k] || '').trim())) return; draft.set(DKEY, { F: v, step }); savedTag.textContent = 'Saved just now'; savedTag.classList.add('on'); clearTimeout(savedT); savedT = setTimeout(() => savedTag.classList.remove('on'), 2500); };
+  const saveDraft = () => { const v = {}; DF.forEach(k => { v[k] = F[k]; }); if (!DF.some(k => String(v[k] || '').trim())) return; draft.set(DKEY, { F: v, step }); /* saved quietly, nothing shown */ savedTag.classList.add('on'); clearTimeout(savedT); savedT = setTimeout(() => savedTag.classList.remove('on'), 2500); };
   let dsT = 0; const soonSave = () => { clearTimeout(dsT); dsT = setTimeout(saveDraft, 600); };
   let touched = false; view.addEventListener('input', () => { touched = true; soonSave(); });
   guardWatch(view, () => touched, true);
@@ -172,8 +172,7 @@ route(/^\/checkout$/, async (view, m, params) => {
       try {
         const r = await api('/orders', { method: 'POST', body: { items: payload(), attr: trackAttr(), coupon, method: F.method, gift: F.gift, gift_message: F.gift_message, note: F.note, lang: lang(), email: F.email || undefined, save_address: !!me.customer, address: { name: F.name, phone: F.phone, line1: F.line1, line2: F.line2, landmark: F.line2, pincode: F.pincode, city: F.city, district: F.district, state: F.state }, consents: { terms: true, safety: F.safety, marketing: !!(me.customer && me.customer.marketing_optin) } } });
         if (BUY) buyItem.clear(); else cart.clear(); ls.del('sy_coupon'); draft.del(DKEY); guardOff(); ls.set('sy_last_order', { n: r.number, t: r.token });
-        nav(`/order/${r.number}?t=${r.token}&new=1`);
-        return true;
+        return () => nav(`/order/${r.number}?t=${r.token}&new=1`); // the slider shows "Done" first, then opens the order
       } catch (e) { toast(e.message, { err: true }); if (e.data && e.data.out_of_stock) { dir = 1; step = 3; stepPay(); } }
       return false;
     };
@@ -224,7 +223,7 @@ route(/^\/order\/([A-Za-z0-9-]+)$/, async (view, m, q) => {
   }
   async function paint(o, token) {
     clear(box); clearInterval(timerId); clearTimeout(pollId);
-    const isNew = q.get('new') === '1'; if (isNew) { history.replaceState({}, '', `/order/${num}?t=${token}`); q.delete('new'); } if (isNew) setTimeout(() => bus.emit('ordered'), 1800);
+    const isNew = q.get('new') === '1'; if (isNew) { history.replaceState({}, '', `/order/${num}?t=${token}`); q.delete('new'); } if (isNew) setTimeout(() => bus.emit('ordered'), 6500);
     const cancelled = o.status === 'cancelled', idx = STEPS.findIndex(s => s[0] === (o.status === 'payment_pending' || o.status === 'cod_confirm' ? 'placed' : o.status));
     const needsPay = (o.payment_method === 'upi' || o.advance > 0) && o.status === 'payment_pending';
     const unpaid = needsPay;

@@ -242,7 +242,7 @@ const order = (pid, qty, method = 'upi') => pj('/orders', { method: 'POST', body
   { const fs0 = require('fs'), a1 = fs0.readFileSync(require('path').join(__dirname, '../web/js/sfx-engine.js'), 'utf8'), a2 = fs0.readFileSync(require('path').join(__dirname, '../admin-web/js/sfx-engine.js'), 'utf8');
     ok(a1 === a2, 'sound: shop and admin use the identical sound engine');
     const r1 = await fetch(PUB + '/js/sfx.js'); ok(r1.status === 200, 'sound: shop sound script is served');
-    const bt = await (await fetch(PUB + '/api/bootstrap')).json(); ok(bt.sound && bt.sound.enabled === true && bt.sound.volume === 'low', 'sound: default is ON and Low volume');
+    const bt = await (await fetch(PUB + '/api/bootstrap')).json(); ok(bt.sound && bt.sound.enabled === false && bt.sound.volume === 'low', 'sound: customer side is OFF by default, volume Low');
     const bad1 = await aj('/settings/sound', { method: 'PUT', body: { volume: 'ear-splitting' } }); ok(bad1[0] === 400, 'sound: bad volume is refused');
     const good = await aj('/settings/sound', { method: 'PUT', body: { map: { success: 'bell' }, volume: 'normal' } }); ok(good[0] === 200, 'sound: choice can be saved');
     const bt2 = await (await fetch(PUB + '/api/bootstrap')).json(); ok(bt2.sound.map.success === 'bell' && bt2.sound.volume === 'normal', 'sound: saved choice reaches the shop');

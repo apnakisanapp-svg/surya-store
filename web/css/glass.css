@@ -473,3 +473,10 @@ html.lite .slc.slc-ok,html.lite .slc.slc-ok .slc-puck,html.lite .slc.slc-ok .slc
 .co p a,.co .small a{color:#2f6fe0;font-weight:600}
 html.lite .slc-puck svg{animation:none}
 @keyframes stpPulse{0%,100%{box-shadow:0 0 0 5px rgba(47,159,208,.2),0 8px 18px -8px rgba(47,123,240,.7)}50%{box-shadow:0 0 0 9px rgba(47,159,208,.08),0 8px 18px -8px rgba(47,123,240,.7)}}
+
+/* Release 29: dialogs on short screens (keyboard open) stay reachable; chosen reason is blue */
+.gc{max-height:calc(100dvh - 20px);overscroll-behavior:contain}
+.gc-r.on{border-color:#2f7bf0;background:rgba(47,123,240,.12);color:#14203a}
+@media (max-height:560px){.gc{padding:14px 16px 12px}.gc .gc-ic{display:none}.gc h3{margin-top:0}.gc p{margin-bottom:8px}.gc-r{padding:8px 12px}.gc-reasons{gap:6px;margin-bottom:10px}}
+.gc .gc-r.on{border-color:#2f7bf0!important;box-shadow:0 0 0 3px rgba(47,123,240,.15)}
+.gc textarea:focus,.gc .inp:focus{border-color:#2f7bf0!important;box-shadow:0 0 0 3px rgba(47,123,240,.18)!important}

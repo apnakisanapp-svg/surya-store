@@ -1,4 +1,4 @@
-SURYA RELEASE 28 (cumulative: isme Release 17 se 28 tak sab hai)
+SURYA RELEASE 29 (cumulative: isme Release 17 se 29 tak sab hai)
 
 GITHUB PAR UPLOAD
 1. Zip ko khali folder me Extract karo.
@@ -13,10 +13,10 @@ sudo systemctl is-active surya      (active aana chahiye)
 
 PHIR: site aur admin par Ctrl+F5, phone par site band karke dubara kholo.
 
-NAYA KYA HAI (Release 28)
-- Slide to confirm: ab sirf ek halka glass bar (nav bar jaisa), back arrow hata diya. "Pay when it arrives" slider ke upar chhoti glass goli me.
-- Peeche jaane ke liye upar 1-2-3-4 steps par tap karo (ya phone ka back).
-- 1-2-3-4 patti: kala/sunehra hata, hara (ho chuka), neela-hara (abhi), glass (aage).
-- Edit / Terms / Privacy links ab neele.
-- Account, Profile, Orders me neeche ka nav bar rehta hai. Sirf Checkout, Login aur Search me hatta hai.
-- Sound ka naya pack abhi baaki hai (alag se).
+NAYA KYA HAI (Release 29)
+- Product page: asli price turant dikhti hai (koi MRP se ginti nahi, koi der nahi).
+- Slider: pehle "Placing order...", "Done" tabhi jab order sach me ho gaya.
+- Checkout 1-2-3-4 se "Saved just now" hata diya.
+- "Notifications are blocked" card ab kabhi nahi dikhta; notification puchne wala card success animation ke baad aata hai.
+- Customer side se Sound toggle hata diya; customer sounds default OFF (Admin > Sound me ON kar sakte ho).
+- Cancel dialog chhoti screen (keyboard khula) me bhi poora chalta hai; chuna hua reason neela.

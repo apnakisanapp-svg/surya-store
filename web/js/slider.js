@@ -25,11 +25,13 @@ export function slideConfirm({ label, onConfirm }) {
   async function complete() {
     if (locked) return; locked = true; measure();
     root.classList.add('is-back', 'done'); paint(max); fill.style.width = '100%'; buzz(18); play('place');
-    root.classList.add('slc-ok'); puck.innerHTML = TICK; root.setAttribute('aria-busy', 'true'); setLabel('Done');
-    await new Promise(r => setTimeout(r, document.documentElement.classList.contains('lite') ? 250 : 700)); // let the "done" animation play
-    root.classList.add('is-load');
+    root.setAttribute('aria-busy', 'true'); setLabel('Placing order…'); root.classList.add('is-load');
     let ok = false; try { ok = await onConfirm(); } catch { ok = false; }
-    if (ok) return; // page is moving on
+    if (ok) { // "Done" is shown only when the order really went through
+      root.classList.remove('is-load'); root.classList.add('slc-ok'); puck.innerHTML = TICK; setLabel('Done');
+      if (typeof ok === 'function') { await new Promise(r => setTimeout(r, document.documentElement.classList.contains('lite') ? 250 : 750)); ok(); }
+      return; // page is moving on
+    }
     locked = false; root.classList.remove('done', 'is-load', 'slc-ok'); setLabel(label); root.removeAttribute('aria-busy'); puck.innerHTML = ARROW; root.classList.add('shake'); setTimeout(() => root.classList.remove('shake'), 450); back();
   }
   puck.addEventListener('pointerdown', e => { if (locked) return; measure(); drag = true; startX = e.clientX - x; root.classList.remove('is-back'); root.classList.add('is-drag'); try { puck.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });

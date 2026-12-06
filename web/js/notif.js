@@ -44,7 +44,7 @@ export async function ask(reason, force, tries = 0) {
     if (!force && Date.now() < ls.get(key, 0)) return;
     shown = true; try { sessionStorage.setItem('sy_pn', '1'); } catch { /* */ }
     const later = () => ls.set(key, Date.now() + SNOOZE);
-    if (perm === 'denied') {
+    if (perm === 'denied') { return; /* the person already said no, do not nag */
       sheet({ title: 'Notifications are blocked', text: 'To turn them on: tap the lock icon next to the address bar, then Notifications, then Allow.', no: 'Got it', onNo: later });
       return;
     }

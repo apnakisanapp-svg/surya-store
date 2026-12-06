@@ -1,7 +1,7 @@
 import { BOOT, h, $, $$, clear, icon, t, tr, lang, setLang, bus, api, money, cart, wish, me, ls, toast, drawer, modal, nav, debounce, sid, pushOverlay, releaseOverlay, confirmBox, guardOff } from './core.js';
 import { atcFx, heartBurst } from './motion.js';
 import { copyFx } from './glassfx.js';
-import { play, soundOn, setSound } from './sfx.js';
+import { play } from './sfx.js';
 
 /* ---------- logo ---------- */
 let LOGO_N = 0;
@@ -31,7 +31,7 @@ export function pctBadge(cls, n, text, tag) {
 /* Price row, played once when it scrolls into view: MRP shows -> a line cuts it -> price falls from MRP to the real price -> "% off" pops. */
 export function fillPrice(root, { price, mrp, pct, mrpText, still }) {
   const b = h('b', null, money(price));
-  if (still || !mrp || mrp <= price || !('IntersectionObserver' in window)) { root.append(b, mrp ? h('s', null, mrpText || money(mrp)) : null, mrp && pct ? h('em', null, `${pct}% ${t('off')}`) : null); return; }
+  if (true || still || !mrp || mrp <= price || !('IntersectionObserver' in window)) { root.append(b, mrp ? h('s', null, mrpText || money(mrp)) : null, mrp && pct ? h('em', null, `${pct}% ${t('off')}`) : null); return; }
   const s = h('s', null, mrpText || money(mrp)), em = h('em', null, `${pct}% ${t('off')}`);
   root.classList.add('pa-init'); b.textContent = money(mrp); root.append(b, s, em);
   // wait until the price is fully on screen: below the header, and above the floating Buy-now bar (not hidden behind it)
@@ -71,10 +71,6 @@ export function productCard(p, { priority = false } = {}) {
 export const skeletons = n => h('div', { class: 'pgrid' }, Array.from({ length: n }, () => h('div', null, h('div', { class: 'skel', style: { aspectRatio: '1/1' } }), h('div', { class: 'skel', style: { height: '16px', margin: '10px 0 6px', width: '80%' } }), h('div', { class: 'skel', style: { height: '16px', width: '40%' } }))));
 
 /* ---------- header / footer ---------- */
-function soundSwitch() {
-  const a = h('a', { href: '#', 'aria-label': 'Sound on or off' }), paint = () => { a.textContent = soundOn() ? '🔊 Sound: On' : '🔇 Sound: Off'; };
-  a.addEventListener('click', e => { e.preventDefault(); setSound(!soundOn()); paint(); }); paint(); return a;
-}
 const menuLink = it => h('a', { href: it.url, 'data-url': it.url }, tr(it, 'label'));
 export function buildChrome(root) {
   const A = BOOT.announcement || {};
@@ -158,9 +154,9 @@ export function buildChrome(root) {
       socialLinks(B.social),
       newsletterBox()),
     ...cols,
-    fcol('Policies', h('ul', null, pol.map(p => h('li', null, h('a', { href: `/policy/${p.slug}` }, tr(p, 'title')))), h('li', null, h('a', { href: '/grievance' }, t('grievance'))), h('li', null, h('a', { href: '#', onclick: e => { e.preventDefault(); ls.del('sy_cookie'); cookieBanner(true); } }, 'Cookie settings')), BOOT.sound && BOOT.sound.enabled !== false ? h('li', null, soundSwitch()) : null))),
+    fcol('Policies', h('ul', null, pol.map(p => h('li', null, h('a', { href: `/policy/${p.slug}` }, tr(p, 'title')))), h('li', null, h('a', { href: '/grievance' }, t('grievance'))), h('li', null, h('a', { href: '#', onclick: e => { e.preventDefault(); ls.del('sy_cookie'); cookieBanner(true); } }, 'Cookie settings'))))),
     h('div', { class: 'ftr-b' }, h('span', null, `© ${new Date().getFullYear()} ${B.legal_name || B.name}${B.gstin ? ' · GSTIN ' + B.gstin : ''}`), h('span', null, [B.address, B.city].filter(Boolean).join(', ')))));
-  const slim = h('nav', { class: 'slimf hide', 'aria-label': 'Legal' }, ...[['terms', 'Terms'], ['privacy', 'Privacy'], ['returns', 'Refund']].map(([k, l]) => h('a', { href: '/policy/' + k }, l)), h('a', { href: '/contact' }, 'Contact'), BOOT.sound && BOOT.sound.enabled !== false ? soundSwitch() : null);
+  const slim = h('nav', { class: 'slimf hide', 'aria-label': 'Legal' }, ...[['terms', 'Terms'], ['privacy', 'Privacy'], ['returns', 'Refund']].map(([k, l]) => h('a', { href: '/policy/' + k }, l)), h('a', { href: '/contact' }, 'Contact'));
   const fmark = path => { const home = path === '/' || path === ''; ftr.classList.toggle('hide', !home); slim.classList.toggle('hide', home); };
   const fmq = matchMedia('(min-width:860px)'), fsync = () => $$('.fcol', ftr).forEach(d => { d.open = fmq.matches; }); fmq.addEventListener('change', fsync); fsync();
   bus.on('route', fmark); fmark(location.pathname);

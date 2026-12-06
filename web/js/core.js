@@ -232,7 +232,7 @@ export function confirmBox({ title = 'Are you sure?', text = '', ok = 'Yes', can
     const fin = v => { if (done) return; done = true; scrim.classList.remove('on'); box.classList.remove('on'); document.removeEventListener('keydown', esc); setTimeout(() => { scrim.remove(); box.remove(); }, 220); res(v); };
     let ov; const close = v => { fin(v); releaseOverlay(ov); };
     const esc = e => { if (e.key === 'Escape') close(false); };
-    const list = reasons ? h('div', { class: 'gc-reasons' }, ...reasons.map((r, k) => h('button', { type: 'button', class: 'gc-r' + (k === 0 ? ' on' : ''), onclick: e => { pick = r; $$('.gc-r', list).forEach(b => b.classList.toggle('on', b === e.currentTarget)); if (othW) othW.classList.toggle('on', /^other/i.test(r)); } }, r))) : null;
+    const list = reasons ? h('div', { class: 'gc-reasons' }, ...reasons.map((r, k) => h('button', { type: 'button', class: 'gc-r' + (k === 0 ? ' on' : ''), onclick: e => { pick = r; $$('.gc-r', list).forEach(b => b.classList.toggle('on', b === e.currentTarget)); if (othW) othW.classList.toggle('on', /^other/i.test(r)); if (othW && /^other/i.test(r)) setTimeout(() => { try { box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); } catch { /* */ } }, 330); } }, r))) : null;
     let othW = null;
     if (reasons && reasons.some(r => /^other/i.test(r))) { other = h('textarea', { class: 'inp', placeholder: 'Tell us a little more (optional)', maxlength: 200, tabindex: '-1' }); othW = h('div', { class: 'gc-oth' }, h('div', null, other)); }
     const ic = h('div', { class: 'gc-ic' + (danger ? ' bad' : '') }, icon(danger ? 'warn' : 'info')), hTitle = h('h3', null, title);

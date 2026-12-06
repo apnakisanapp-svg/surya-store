@@ -15,8 +15,8 @@ export async function loadSound() { try { const r = await api('/settings'); snd.
 export function newOrderAlert() { const c = snd.cfg; if (!c || !c.admin_alert) return; playSound((c.map && c.map[ADMIN_EVENT.id]) || ADMIN_EVENT.def, c.volume); }
 
 reg(/^\/sounds$/, async v => {
-  const cfg = await loadSound() || { enabled: true, volume: 'low', admin_alert: true, map: {} };
-  const def = defaultMap(), state = { enabled: cfg.enabled !== false, volume: cfg.volume || 'low', admin_alert: cfg.admin_alert !== false, map: { ...def, ...(cfg.map || {}) } };
+  const cfg = await loadSound() || { enabled: false, volume: 'low', admin_alert: true, map: {} };
+  const def = defaultMap(), state = { enabled: cfg.enabled === true, volume: cfg.volume || 'low', admin_alert: cfg.admin_alert !== false, map: { ...def, ...(cfg.map || {}) } };
   const dirty = h('span', { class: 'muted small' });
   const mark = () => { dirty.textContent = 'Changes not saved yet'; };
   const box = h('div', { class: 'stack' });
@@ -38,14 +38,14 @@ reg(/^\/sounds$/, async v => {
     clear(box);
     box.append(
       card('Basics',
-        toggle('Site sounds ON', 'enabled', 'Customers ko awaaz tabhi aati hai jab ye ON ho. Customer apne phone par apni taraf se bhi band kar sakta hai.'),
+        toggle('Customer site par sounds ON', 'enabled', 'Abhi default OFF hai. Naya sound pack pasand aane par hi ON karna. Customer ko koi sound button nahi dikhta.'),
         h('div', { class: 'muted small', style: { margin: '12px 0 6px' } }, 'Volume (tap karke sun lo)'), h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, volBtns),
         h('div', { style: { marginTop: '14px' } }, toggle('New order alert in this admin', 'admin_alert', 'Jab naya order aata hai aur admin khula hai, ye awaaz bajti hai. (Phone ki push notification ki awaaz alag hai, wo phone khud bajata hai.)'))),
       card('Kahan kaunsi awaaz', h('div', { class: 'muted small', style: { marginBottom: '6px' } }, 'Har jagah ke liye options hain. ▶ Test dabao, jo achhi lage wo chuno, phir Save.'), ...EVENTS.map(row)),
       card('Admin ki awaaz', row(ADMIN_EVENT)),
       h('div', { class: 'row', style: { gap: '10px', flexWrap: 'wrap' } },
         h('button', { class: 'btn primary', onclick: async e => { try { await busy(e.currentTarget, () => api('/settings/sound', { method: 'PUT', body: { enabled: state.enabled, volume: state.volume, admin_alert: state.admin_alert, map: state.map } })); snd.cfg = { ...state }; dirty.textContent = ''; toast('Saved ✓'); } catch (x) { toast(x.message, true); } } }, 'Save'),
-        h('button', { class: 'btn', onclick: async () => { if (!await confirmBox({ title: 'Default par wapas?', text: 'Saari awaazein, volume aur ON/OFF wapas default set par chali jayengi.', ok: 'Reset', cancel: 'Rehne do' })) return; state.enabled = true; state.volume = 'low'; state.admin_alert = true; state.map = { ...def }; mark(); paint(); toast('Default set laga diya. Save dabana mat bhoolna.'); } }, 'Reset to default'),
+        h('button', { class: 'btn', onclick: async () => { if (!await confirmBox({ title: 'Default par wapas?', text: 'Saari awaazein, volume aur ON/OFF wapas default set par chali jayengi.', ok: 'Reset', cancel: 'Rehne do' })) return; state.enabled = false; state.volume = 'low'; state.admin_alert = true; state.map = { ...def }; mark(); paint(); toast('Default set laga diya. Save dabana mat bhoolna.'); } }, 'Reset to default'),
         h('button', { class: 'btn', onclick: () => { const ids = ['place', 'success', 'utr', 'error']; ids.forEach((k, i) => setTimeout(() => playSound(state.map[k], state.volume), i * 1100)); } }, '▶ Play order journey'),
         dirty));
   }
