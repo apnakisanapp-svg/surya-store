@@ -387,3 +387,55 @@ body:has(.co-slide){padding-bottom:110px}
 .okmark .okc{animation-duration:.5s;animation-delay:.1s}.okmark path{animation-duration:.35s;animation-delay:.45s}
 .oksp{animation-duration:.6s}
 .pst li{animation-delay:.3s}.pst li:nth-child(2){animation-delay:.5s}.pst li:nth-child(3){animation-delay:.7s}
+
+/* slider finished: the puck turns into a green tick, a ring spreads out, the bar glows */
+.slc.slc-ok{animation:slcok .7s ease-out}
+@keyframes slcok{0%{box-shadow:0 12px 26px rgba(10,16,28,.35),0 0 0 0 rgba(88,207,152,.55)}60%{box-shadow:0 12px 26px rgba(10,16,28,.35),0 0 0 12px rgba(88,207,152,0)}100%{box-shadow:0 12px 26px rgba(10,16,28,.35),0 0 0 0 rgba(88,207,152,0)}}
+.slc.slc-ok .slc-puck{background:#1f9d72;color:#fff;animation:slcpuck .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slcpuck{0%{scale:.7}100%{scale:1}}
+.slc.slc-ok .slc-puck path{stroke-dasharray:30;stroke-dashoffset:30;animation:gctk .4s .1s ease-out forwards}
+.slc.slc-ok .slc-puck::before{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #58cf98;animation:slcring .7s ease-out forwards;pointer-events:none}
+@keyframes slcring{from{transform:scale(1);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.slc.slc-ok .slc-fill .slc-txt{justify-content:center;padding-left:0}
+html.lite .slc.slc-ok,html.lite .slc.slc-ok .slc-puck,html.lite .slc.slc-ok .slc-puck::before{animation:none}
+
+/* ===== Release 27: the "order placed" moment ===== */
+.sx{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(236,244,255,.6);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);animation:sxin .35s ease-out both;transition:opacity .5s ease,backdrop-filter .5s ease}
+.sx.lite{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(244,248,255,.97)}
+.sx.sx-out{opacity:0;pointer-events:none}
+@keyframes sxin{from{opacity:0}to{opacity:1}}
+.sx-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px}
+.sx-dwrap{position:relative;width:112px;height:112px;margin-bottom:14px}
+.sx-disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff,rgba(255,255,255,.7));box-shadow:0 18px 44px rgba(47,123,240,.22),0 4px 14px rgba(63,185,138,.25),inset 0 0 0 1px rgba(255,255,255,.9);animation:sxdisc .7s cubic-bezier(.3,1.5,.5,1) .1s both}
+.sx-disc svg{width:100%;height:100%;display:block}
+@keyframes sxdisc{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+.sx-bg{fill:none}
+.sx-c{fill:none;stroke:url(#sxg);stroke-width:4;stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330;transform:rotate(-90deg);transform-origin:60px 60px;animation:sxdr .6s ease-in-out .25s forwards}
+.sx-t{fill:none;stroke:url(#sxg);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:sxdr .45s cubic-bezier(.3,.7,.3,1) .7s forwards}
+@keyframes sxdr{to{stroke-dashoffset:0}}
+.sx-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(63,185,138,.55);opacity:0;animation:sxring 1s ease-out 1s both}
+.sx-ring.r2{border-color:rgba(47,123,240,.4);animation-delay:1.15s}
+@keyframes sxring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+.sx-h{margin:0;font-size:1.7rem;font-weight:700;letter-spacing:-.01em;color:#14203a;display:flex;gap:.28em;justify-content:center}
+.sx-w{display:inline-block;opacity:0;animation:sxw .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes sxw{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.sx-amt{font-size:2.3rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;background:linear-gradient(120deg,#1f9d72,#2f7bf0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:sxw .6s cubic-bezier(.2,.8,.3,1) .95s both}
+.sx-sub{font-size:.85rem;color:#5a6a85;opacity:0;animation:sxw .6s ease .95s both}
+.sx.sx-out .sx-h,.sx.sx-out .sx-amt,.sx.sx-out .sx-sub{transition:opacity .3s;opacity:0!important;animation:none}
+.sx.sx-out .sx-ring{animation:none;opacity:0}
+.sx-spk{position:fixed;inset:0;z-index:300;pointer-events:none}
+.sx-spk i{position:absolute;border-radius:50%;box-shadow:0 0 8px rgba(110,198,255,.7)}
+/* page waits behind the moment, then rises in */
+.sx-on .okwrap{opacity:0}
+.sx-on .okh,.sx-on .okh2,.sx-on .okcard{opacity:0;animation:none}
+.sx-landed .okwrap{opacity:1}
+.sx-landed .okwrap::before,.sx-landed .okwrap .okring,.sx-landed .okwrap .oksp,.sx-landed .okwrap .okglow{display:none}
+.sx-landed .okmark .okc,.sx-landed .okmark path{animation:none;stroke-dashoffset:0}
+.sx-landed .okmark{animation:none}
+.sx-landed .okh{animation:okhin .55s .0s both}.sx-landed .okh2{animation:okhin .55s .12s both}.sx-landed .okcard{animation:okcard .6s .25s both}
+.sx-landed .okcard .card{position:relative;overflow:hidden}
+.sx-landed .okcard .card::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);transform:translateX(-120%);animation:sxsheen 1.1s .75s ease-out forwards}
+@keyframes sxsheen{to{transform:translateX(120%)}}
+.sx-landed .tl li.done::before{animation:sxdot .5s both}
+@keyframes sxdot{from{transform:scale(0)}60%{transform:scale(1.3)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sx-on .okwrap,.sx-on .okh,.sx-on .okh2,.sx-on .okcard{opacity:1}}

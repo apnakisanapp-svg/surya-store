@@ -6,6 +6,7 @@ import './resources.js';
 import './finance.js';
 import './visitors.js';
 import './notifications.js';
+import { loadSound, newOrderAlert } from './sounds.js';
 
 const NAV = [
   ['', [['/', 'Dashboard'], ['/orders', 'Orders', 'orders'], ['/products', 'Products']]],
@@ -14,6 +15,7 @@ const NAV = [
   ['Money', [['/profit', 'Profit centre'], ['/purchases', 'Purchases'], ['/suppliers', 'Suppliers & sourcing'], ['/expenses', 'Expenses'], ['/insights', 'Daily insights']]],
   ['Website', [['/content', 'Banners & home page'], ['/testimonials', 'Testimonials'], ['/faqs', 'FAQ'], ['/policies', 'Policies & pages'], ['/settings/theme', 'Look & theme'], ['/settings/seo', 'SEO & redirects']]],
   ['Rules', [['/compliance', 'Compliance centre', 'compliance'], ['/settings/brand', 'Business details'], ['/settings/payments', 'Payments'], ['/settings/shipping', 'Shipping'], ['/settings/returns', 'Returns'], ['/settings/popups', 'Popups'], ['/settings/profit', 'Profit & risk rules'], ['/settings/messages', 'Message templates'], ['/settings/store', 'Store options']]],
+  ['Sound', [['/sounds', 'Sounds']]],
   ['System', [['/notifications', 'Phone notifications'], ['/security', 'Security'], ['/backup', 'Backup'], ['/activity', 'Activity log']]],
 ];
 
@@ -56,12 +58,13 @@ function shell() {
   document.addEventListener('click', e => { if (!e.target.closest('.sb')) res.classList.add('hide'); });
   const top = h('div', { class: 'top' }, h('button', { class: 'btn burger', 'aria-label': 'Menu', onclick: () => side.classList.toggle('open') }, '☰'), h('div', { class: 'sb' }, q, res), h('div', { class: 'grow' }), S.me.totp_enabled ? null : h('a', { class: 'badge warn', href: '#/security', title: 'Turn on 2-step login' }, '2-step login is off'));
   view = h('div', { id: 'view' }); app.append(h('div', { class: 'shell' }, side, h('main', { class: 'main' }, top, view)));
-  window.addEventListener('hashchange', route); route(); counts(); setInterval(counts, 60000);
+  loadSound(); window.addEventListener('hashchange', route); route(); counts(); setInterval(counts, 30000);
 }
 async function counts() {
   try {
     const d = await api('/dashboard?days=1'), t = d.todo;
-    S.counts = { orders: t.verify_upi + t.cod_confirm + t.to_pack + t.to_ship, reviews: t.reviews, messages: t.messages + t.grievances, outbox: t.outbox, compliance: t.grievance_overdue };
+    const prevOrders = S.counts.orders;     S.counts = { orders: t.verify_upi + t.cod_confirm + t.to_pack + t.to_ship, reviews: t.reviews, messages: t.messages + t.grievances, outbox: t.outbox, compliance: t.grievance_overdue };
+    if (prevOrders != null && S.counts.orders > prevOrders) newOrderAlert();
     $$('.n[data-k]', side).forEach(el => { const n = S.counts[el.dataset.k]; el.textContent = n; el.classList.toggle('hide', !n); });
   } catch { /* ignore */ }
 }

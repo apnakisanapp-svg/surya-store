@@ -4,6 +4,8 @@ import { BOOT, h, $, $$, clear, icon, t, tr, lang, bus, api, money, cart, wish, 
 import { productCard, skeletons, lineEl, shipBar, priceNow, syncFromPrice } from './ui.js';
 import { faqList } from './pages1.js';
 import { slideConfirm } from './slider.js';
+import { play } from './sfx.js';
+import { orderMoment, specks } from './moment.js';
 import { copyFx } from './glassfx.js';
 
 const gwrap = (...k) => h('div', { class: 'wrap gpage', style: { paddingTop: '28px', paddingBottom: '20px' } }, h('i', { class: 'g-orb a' }), h('i', { class: 'g-orb b' }), ...k);
@@ -227,8 +229,12 @@ route(/^\/order\/([A-Za-z0-9-]+)$/, async (view, m, q) => {
     const needsPay = (o.payment_method === 'upi' || o.advance > 0) && o.status === 'payment_pending';
     const unpaid = needsPay;
     const head = h('div', { class: 'center stack' }, isNew && !cancelled && !unpaid ? successMark() : null, h('h1', { class: isNew && !cancelled && !unpaid ? 'okh' : '', style: { fontSize: 'clamp(1.6rem,4vw,2.4rem)' } }, cancelled ? 'Order cancelled' : unpaid ? (o.payment_status === 'submitted' ? 'Payment details received' : (o.advance > 0 ? `Pay ${money(o.pay_now)} to confirm your order` : 'Almost done: complete your payment')) : isNew ? 'Thank you!' : `Order ${o.number}`), h('p', { class: 'muted' + (isNew && !cancelled && !unpaid ? ' okh2' : '') }, `${o.number} · ${new Date(o.placed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`));
-    if (isNew && !cancelled && !unpaid) confetti(.8);
     box.append(head);
+    if (isNew && !cancelled && !unpaid) {
+      box.classList.add('sx-on');
+      const mk = head.querySelector('.okwrap');
+      orderMoment({ total: o.total, number: o.number, target: () => mk && mk.querySelector('.okmark') }).then(() => { box.classList.remove('sx-on'); box.classList.add('sx-landed'); if (mk) { specks(mk.querySelector('.okmark'), 12); try { mk.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.06)', offset: .5 }, { transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)' }); } catch { /* optional */ } } });
+    }
     // payment panel
     if (needsPay && o.payment_status === 'submitted' && !editing) paidPanel(o, token);
     else if (needsPay) await upiPanel(o, token);
@@ -274,7 +280,7 @@ route(/^\/order\/([A-Za-z0-9-]+)$/, async (view, m, q) => {
       left > 0 ? h('button', { class: 'btn ghost sm pedit', onclick: () => { editing = true; load(); } }, `Wrong ID or screenshot? Edit (${left} left)`) : h('p', { class: 'small muted' }, 'Need to change something? Please contact us.'),
       h('div', { class: 'pcon' }, wa ? h('a', { class: 'link', href: `https://wa.me/91${wa}?text=${encodeURIComponent('Hi, my order ' + o.number)}`, target: '_blank', rel: 'noopener' }, 'WhatsApp us') : null, B.email ? h('a', { class: 'link', href: 'mailto:' + B.email }, B.email) : null));
     box.append(wrap2);
-    if (fresh) { window.scrollTo({ top: 0, behavior: 'smooth' }); confetti(.6); }
+    if (fresh) { window.scrollTo({ top: 0, behavior: 'smooth' }); confetti(.6); play('utr'); }
   }
   async function upiPanel(o, token) {
     let pay; try { pay = await api(`/orders/${o.number}/pay?t=${token}`); } catch (e) { box.append(h('div', { class: 'card box-note warn' }, icon('warn'), h('span', null, e.message))); return; }

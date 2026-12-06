@@ -15,6 +15,7 @@ const DEFAULTS = {
     logo_url: '', logo_dark_url: '', favicon_url: '', radius: 24, show_logo_text: true,
   },
   intro: { enabled: false, duration_ms: 1400 },
+  sound: { enabled: true, volume: 'low', admin_alert: true, map: {} },
   announcement: { enabled: true, text: 'Free shipping on orders above ₹499', text_hi: '₹499 se upar ke orders par free shipping', link: '/shop', bg: '', fg: '' },
   store: {
     maintenance: false, maintenance_message: 'We will be back shortly.', default_lang: 'en', language_toggle: true, dark_toggle: true,

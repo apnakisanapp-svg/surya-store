@@ -1,5 +1,6 @@
 /* Glass micro-interactions: share bloom and copy confirmation. (Stepper roll lives in motion.js, hold-to-delete in core.js.) */
 import { h, toast, t } from './core.js';
+import { play } from './sfx.js';
 
 const lite = () => document.documentElement.classList.contains('lite');
 const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '22'); s.setAttribute('height', '22'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
@@ -12,6 +13,7 @@ const IC = {
 
 /* ---- copy: a small glass "Copied" pill pops out of the thing you tapped ---- */
 export async function copyFx(text, anchor) {
+  play('copy');
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch { /* blocked */ }
   if (!ok) { toast(t('copied')); return false; }
@@ -30,6 +32,7 @@ export async function copyFx(text, anchor) {
 let openBloom = null;
 export function shareBloom(anchor, { url, title }) {
   if (openBloom) { openBloom(); return; }
+  play('share');
   const text = (title ? title + ' - ' : '') + url;
   const items = [
     { k: 'wa', label: 'WhatsApp', ic: IC.wa, go: () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener') },

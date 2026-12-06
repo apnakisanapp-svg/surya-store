@@ -239,6 +239,14 @@ const order = (pid, qty, method = 'upi') => pj('/orders', { method: 'POST', body
     d = (await pj('/products/' + slug))[1]; ok((d.product || d).stock_state === 'preorder', 'pre-order ticked + stock 0 shows Pre-order');
     await aj('/products/' + pid, { method: 'PUT', body: { stock: 20, preorder: false } }); }
   { const gj = await fetch(PUB + '/js/glassfx.js'); const gt = await gj.text(); ok(gj.status === 200 && /shareBloom/.test(gt) && /copyFx/.test(gt), 'glassfx: share bloom and copy effect are served'); }
+  { const fs0 = require('fs'), a1 = fs0.readFileSync(require('path').join(__dirname, '../web/js/sfx-engine.js'), 'utf8'), a2 = fs0.readFileSync(require('path').join(__dirname, '../admin-web/js/sfx-engine.js'), 'utf8');
+    ok(a1 === a2, 'sound: shop and admin use the identical sound engine');
+    const r1 = await fetch(PUB + '/js/sfx.js'); ok(r1.status === 200, 'sound: shop sound script is served');
+    const bt = await (await fetch(PUB + '/api/bootstrap')).json(); ok(bt.sound && bt.sound.enabled === true && bt.sound.volume === 'low', 'sound: default is ON and Low volume');
+    const bad1 = await aj('/settings/sound', { method: 'PUT', body: { volume: 'ear-splitting' } }); ok(bad1[0] === 400, 'sound: bad volume is refused');
+    const good = await aj('/settings/sound', { method: 'PUT', body: { map: { success: 'bell' }, volume: 'normal' } }); ok(good[0] === 200, 'sound: choice can be saved');
+    const bt2 = await (await fetch(PUB + '/api/bootstrap')).json(); ok(bt2.sound.map.success === 'bell' && bt2.sound.volume === 'normal', 'sound: saved choice reaches the shop');
+    await aj('/settings/sound', { method: 'PUT', body: { map: { success: 'chime' }, volume: 'low' } }); }
   { const sj = await fetch(PUB + '/js/slider.js'); const st = await sj.text(); ok(sj.status === 200 && /slideConfirm/.test(st), 'slider: slide-to-confirm script is served'); }
   { const mj = await fetch(PUB + '/js/motion.js'); const mt = await mj.text(); ok(mj.status === 200 && /atcFx/.test(mt), 'motion: motion.js is served'); const cs = await (await fetch(PUB + '/css/app.css')).text(); ok(/fxatc/.test(cs) && /heartpop/.test(cs) && /fxland/.test(cs), 'motion: add-to-cart, heart and cart-landing animations are in the stylesheet'); }
   { const b0 = (await pj('/bootstrap'))[1]; ok((b0.store || {}).anim_mode === 'auto', 'light mode: default is Auto');

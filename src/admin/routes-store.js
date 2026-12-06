@@ -199,6 +199,11 @@ r.put('/settings/:group', asyncH((req, res) => {
   if (g === 'shipping') for (const k of ['flat', 'free_above', 'eta_min', 'eta_max', 'gift_price', 'avg_ship_cost']) if (b[k] !== undefined) b[k] = Math.max(0, num(b[k]));
   if (g === 'returns' && b.window_days !== undefined) b.window_days = Math.min(60, Math.max(0, int(b.window_days)));
   if (g === 'returns' && b.default_rule !== undefined && !['replacement', 'refund', 'either', 'exchange', 'none'].includes(b.default_rule)) throw bad('Return type is not valid.');
+  if (g === 'sound') {
+    if (b.volume !== undefined && !['low', 'normal', 'loud'].includes(b.volume)) throw bad('Volume is not valid.');
+    if (b.map !== undefined) { if (!b.map || typeof b.map !== 'object') throw bad('Sound choices are not valid.'); for (const [k, v] of Object.entries(b.map)) { if (!/^[a-z]{2,12}$/.test(k) || !(v === 'off' || /^[a-z0-9]{2,12}$/.test(String(v)))) throw bad('Sound choices are not valid.'); } }
+    for (const k of ['enabled', 'admin_alert']) if (b[k] !== undefined) b[k] = !!b[k];
+  }
   if (g === 'brand' && b.gst_enabled && !(b.gstin || settings.get('brand').gstin)) throw bad('Enter your GSTIN before turning GST on.');
   if (['home', 'menu'].includes(g)) settings.set(g, { ...settings.get(g), ...b }); // lists are replaced as a whole
   else settings.patch(g, b);

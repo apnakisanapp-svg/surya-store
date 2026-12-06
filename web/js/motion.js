@@ -1,4 +1,5 @@
 /* Motion helpers: small, cheap animations (transform / opacity only, one element at a time). */
+import { play } from './sfx.js';
 export function squash(el, cls = 'fx') {
   if (!el) return;
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
@@ -10,6 +11,7 @@ function cartIcon() {
 }
 /* Add to cart: wind-up + stretch on the button, a small copy of the photo flies to the cart in an arc, the cart bounces on landing. */
 export function atcFx(btn) {
+  play('atc');
   squash(btn, 'fx-atc');
   const tb = [...document.querySelectorAll('.toast button')].pop(), tgt = cartIcon() || tb || null; if (!btn || !tgt || !document.body.animate) return;
   const src = document.querySelector('.gal-main img, .pc-img img');
@@ -30,6 +32,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* a small burst of hearts floating up from a button (Instagram-style) */
 export function heartBurst(el) {
+  play('wish');
   if (!el || !el.animate) return;
   const r = el.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
   const n = document.documentElement.classList.contains('lite') ? 5 : 9, cols = ['#ff4d8d', '#ff7ab6', '#e0245e', '#ff9ec7', '#d6336c'];
@@ -48,6 +51,7 @@ export function heartBurst(el) {
   const before = new WeakMap();
   const isLite = () => document.documentElement.classList.contains('lite');
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.qty button'); const n = b && b.parentElement.querySelector('span'); if (n) before.set(b.parentElement, n.textContent); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.qty button'); if (!b) return; const q = b.parentElement, n = q.querySelector('span'); if (!n) return; const was = before.get(q), now = n.textContent; if (was !== now) play('qty', +now > +was ? 1 : .78); });
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.qty button'); if (!b || !b.animate || isLite()) return;
     const q = b.parentElement, n = q.querySelector('span'); if (!n) return;

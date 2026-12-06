@@ -1,5 +1,6 @@
 // Core helpers: DOM builder, API, state, language, toast, modal, router
 export const BOOT = (() => { try { return JSON.parse(document.getElementById('boot').textContent); } catch { return { brand: { name: 'SURYA' }, store: {}, payments: {}, shipping: {}, menu: { header: [], footer: [] }, categories: [], policies: [], home: {}, ui: {}, popups: {}, returns: {} }; } })();
+import { play, holdStart, holdStop } from './sfx.js';
 export const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
@@ -159,6 +160,7 @@ export function recentlyViewed(add) { let r = ls.get('sy_rv', []); if (add) { r 
 /* ---------- toast & modal ---------- */
 let toastBox;
 export function toast(msg, { err = false, action, onAction, ms = 3200 } = {}) {
+  if (err) play('error');
   toastBox ||= document.body.appendChild(h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' }));
   const el = h('div', { class: 'toast' + (err ? ' err' : '') }, h('span', null, msg), action && h('button', { onclick: () => { onAction && onAction(); el.remove(); } }, action));
   toastBox.append(el); setTimeout(() => el.remove(), action ? Math.max(ms, 5000) : ms);
@@ -215,9 +217,9 @@ export function drawer(title, body, footer, { side = 'right', cls = '', onClose 
 function holdBtn(label, onDone, ms = 900) {
   const fill = h('i', { class: 'hd-fill' }), b = h('button', { class: 'btn danger hd', type: 'button' }, fill, h('span', { class: 'hd-t' }, label));
   let t0 = 0, raf = 0, on = false;
-  const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); fill.style.transform = `scaleX(${p})`; if (p >= 1) { on = false; b.classList.remove('holding'); b.classList.add('hd-ok'); try { navigator.vibrate && navigator.vibrate(25); } catch { /* */ } onDone(); } else raf = requestAnimationFrame(tick); };
-  const start = e => { if (on || e.button) return; on = true; t0 = performance.now(); b.classList.add('holding'); fill.style.transition = ''; raf = requestAnimationFrame(tick); };
-  const stop = () => { if (!on) return; on = false; cancelAnimationFrame(raf); b.classList.remove('holding'); fill.style.transition = 'transform .28s cubic-bezier(.34,1.56,.64,1)'; fill.style.transform = 'scaleX(0)'; };
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); fill.style.transform = `scaleX(${p})`; if (p >= 1) { on = false; holdStop(); play('hold'); b.classList.remove('holding'); b.classList.add('hd-ok'); try { navigator.vibrate && navigator.vibrate(25); } catch { /* */ } onDone(); } else raf = requestAnimationFrame(tick); };
+  const start = e => { if (on || e.button) return; on = true; t0 = performance.now(); holdStart(ms); b.classList.add('holding'); fill.style.transition = ''; raf = requestAnimationFrame(tick); };
+  const stop = () => { if (!on) return; on = false; holdStop(); cancelAnimationFrame(raf); b.classList.remove('holding'); fill.style.transition = 'transform .28s cubic-bezier(.34,1.56,.64,1)'; fill.style.transform = 'scaleX(0)'; };
   b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop));
   b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); onDone(); } });
   b.addEventListener('contextmenu', e => e.preventDefault());

@@ -1,22 +1,18 @@
-SURYA RELEASE 25 (cumulative: isme Release 17 se 24 tak sab hai)
+SURYA RELEASE 27 (cumulative: isme Release 17 se 27 tak sab hai)
 
-GITHUB PAR UPLOAD (Windows / phone browser)
-1. Is zip ko khali folder me Extract karo.
+GITHUB PAR UPLOAD
+1. Zip ko khali folder me Extract karo.
 2. https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
-3. Extract kiye hue FOLDERS (src, web, test) drag karo. Page par paths dikhne chahiye, jaise web/js/pages2.js aur src/shared/orders.js.
-4. Neeche "Commit changes" dabao.
+3. Extract kiye FOLDERS (src, web, admin-web, test) drag karo. Page par paths dikhne chahiye, jaise web/js/sfx.js aur admin-web/js/sounds.js.
+4. "Commit changes" dabao.
 
 AWS TERMINAL (ubuntu@...)
 cd ~/surya-store && git pull
 sudo systemctl restart surya
 sudo systemctl is-active surya      (active aana chahiye)
 
-PHIR: site par Ctrl+F5, phone par site band karke dubara kholo.
-Note: database me naya column (utr_edits) restart par apne aap ban jayega.
+PHIR: site aur admin par Ctrl+F5, phone par site band karke dubara kholo.
 
-NAYA KYA HAI (Release 25)
-- Nav bar chhota (58px) aur steady; peeche rang badalne wala "fake glass" hata diya.
-- Checkout ke last step me slider bilkul nav bar jaisa size, usi jagah.
-- Slider iPhone jaisa smooth: chamakta text, halka hara fill, spring wapas.
-- Cancel/remove: sirf "Hold to cancel" button, tick "Done" animation ke saath; bahar tap ya X se band.
-- Success animation ab ~1.5 sec.
+NAYA KYA HAI (Release 27)
+- Order success ka naya "moment" (web/js/moment.js): shaant glass screen, tick khud ko banata hai, "Order placed" shabd-shabd, total ginti me chadhta hai, phir tick page par apni jagah utar jata hai (~2.3 sec). Kahin bhi tap karo to skip.
+- Slow phone par chhota seedha version. Release 26 ki sound aur admin Sounds bhi isi zip me hain.
