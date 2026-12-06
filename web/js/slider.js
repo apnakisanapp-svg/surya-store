@@ -16,7 +16,7 @@ export function slideConfirm({ label, onConfirm }) {
   const root = h('div', { class: 'slc', role: 'slider', tabindex: '0', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, base, fill, puck);
   const setLabel = t => root.querySelectorAll('.slc-t').forEach(e => { e.textContent = t; });
   let max = 0, x = 0, startX = 0, drag = false, locked = false;
-  const PW = 40, PAD = 4, DONE = 0.88;
+  const PW = 48, PAD = 5, DONE = 0.88;
   const measure = () => { max = Math.max(0, root.clientWidth - PW - PAD * 2); root.style.setProperty('--w', root.clientWidth + 'px'); };
   let lastStep = 0;
   const paint = v => { x = Math.max(0, Math.min(max, v)); const p = max ? x / max : 0; const stp = Math.floor(p * 4); if (drag && stp > lastStep && stp < 4) play('slide'); lastStep = drag ? stp : 0; puck.style.transform = `translateX(${x}px)`; fill.style.width = (x + PW + PAD * 2 - 4) + 'px'; base.style.opacity = String(Math.max(0, 1 - p * 1.6)); base.style.transform = `translateX(${p * 18}px)`; root.setAttribute('aria-valuenow', String(Math.round(p * 100))); };

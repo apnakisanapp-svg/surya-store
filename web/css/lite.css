@@ -192,3 +192,5 @@ html.lite .qty,html.lite .cpfx{-webkit-backdrop-filter:none;backdrop-filter:none
 html.lite .slc::after,html.lite .slc-puck svg,html.lite .okglow,html.lite .pst li::before{animation:none}
 html.lite .slc-fill{box-shadow:none}
 html.lite .pst li,html.lite .okh,html.lite .okh2,html.lite .okcard{animation-duration:.01s;animation-delay:0s}
+html.lite .slc{background:#eef4fc;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lite .co-nav.co-slide .slc-note{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}

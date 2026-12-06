@@ -197,7 +197,7 @@ route(/^\/checkout$/, async (view, m, params) => {
       price.needs_safety_ack || price.has_battery ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: F.safety, onchange: e => { F.safety = e.target.checked; } }), h('span', null, t('safety_ok'), ' (', pol('safety', 'Safety'), ').')) : null,
       h('p', { class: 'muted small' }, `Easy ${BOOT.returns.window_days || 7}-day replacement on damaged or defective items.`),
       h('p', { class: 'muted small co-fine' }, 'By placing the order you agree to our ', pol('terms', 'Terms'), ', ', pol('privacy', 'Privacy Policy'), ' and ', pol('returns', 'Return Policy'), '.'),
-      slNote, h('div', { class: 'co-nav co-slide' }, h('button', { class: 'btn gl-back gl-back-i', 'aria-label': t('back'), onclick: () => goStep(3) }, icon('chevl')), h('div', { class: 'slc-wrap' }, slider))));
+      h('div', { class: 'co-nav co-slide' }, slNote, h('div', { class: 'slc-wrap' }, slider))));
   }
   // polyfill small helper: pol(slug) returns an <a> factory
   stepContact(); await reprice();

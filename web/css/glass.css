@@ -439,3 +439,37 @@ html.lite .slc.slc-ok,html.lite .slc.slc-ok .slc-puck,html.lite .slc.slc-ok .slc
 .sx-landed .tl li.done::before{animation:sxdot .5s both}
 @keyframes sxdot{from{transform:scale(0)}60%{transform:scale(1.3)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.sx-on .okwrap,.sx-on .okh,.sx-on .okh2,.sx-on .okcard{opacity:1}}
+
+/* ===== Release 28 ===== */
+/* slider: one light glass bar (same look as the bottom menu), no back button */
+.co-nav.co-slide{padding:0;gap:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;height:58px}
+.co-nav.co-slide .slc-wrap{flex:1;width:100%}
+.co-nav.co-slide .slc{height:58px;border-radius:29px}
+.slc{background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(226,240,255,.5));-webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);box-shadow:0 12px 30px rgba(16,40,86,.18),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(16,40,86,.1)}
+.slc:focus-visible{box-shadow:inset 0 0 0 2px #2f9fd0,0 12px 30px rgba(16,40,86,.18)}
+.slc>.slc-txt,.co-nav.co-slide .slc-txt{color:#26324d;padding:0 16px 0 70px;font-size:.92rem;font-weight:600}
+.slc>.slc-txt .slc-t{background:linear-gradient(100deg,#4a5a78 38%,#14203a 50%,#4a5a78 62%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.slc-fill{background:linear-gradient(100deg,#58cf98,#8ee6b8 70%,#a6f0c9);box-shadow:0 0 18px rgba(120,230,180,.5)}
+.slc-fill .slc-txt{color:#0e3a28}
+.slc-puck{left:5px;top:5px;width:48px;height:48px;background:radial-gradient(circle at 32% 24%,#fff,#f1f8ff 60%,#dcebfb);color:#1f9d72;box-shadow:0 6px 16px rgba(16,40,86,.28),inset 0 0 0 1px rgba(255,255,255,.95)}
+.slc-puck svg{width:20px;height:20px;animation:slcarrow 1.6s ease-in-out infinite}
+.slc.is-drag .slc-puck svg,.slc.done .slc-puck svg{animation:none}
+.slc.slc-ok{animation:none}
+.co-nav.co-slide .slc-note{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);white-space:nowrap;margin:0;padding:4px 12px;border-radius:999px;font-size:.74rem;font-weight:600;color:#3a4a66;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(16,40,86,.12),inset 0 0 0 1px rgba(16,40,86,.06)}
+@media(min-width:900px){.co-nav.co-slide,.co-nav.co-slide .slc{height:56px}}
+
+/* checkout steps 1-2-3-4: no black, no gold. green when done, blue-green when current, glass when next */
+.stp{background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(226,240,255,.38));border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 30px -20px rgba(16,40,86,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+.stp-track{background:rgba(16,40,86,.1);box-shadow:inset 0 1px 2px rgba(16,40,86,.1)}
+.stp-fill{background:linear-gradient(90deg,#3fb98a,#2f9fd0)}
+.stp-dot{background:linear-gradient(145deg,#fff,#eaf3fd);border:1.5px solid rgba(16,40,86,.14);color:#6a7a96;box-shadow:inset 0 1px 0 #fff,0 4px 10px -6px rgba(16,40,86,.3)}
+.stp-i.done .stp-dot{background:linear-gradient(145deg,#4fd0a0,#2fa67a);border-color:transparent;color:#fff;box-shadow:0 6px 14px -8px rgba(31,157,114,.8)}
+.stp-i.on .stp-dot{background:linear-gradient(145deg,#2f9fd0,#2f7bf0);border-color:transparent;color:#fff;box-shadow:0 0 0 5px rgba(47,159,208,.2),0 8px 18px -8px rgba(47,123,240,.7)}
+.stp-i.on .stp-lb{color:#14203a}
+.stp-i:not(.on):not(.done) .stp-lb{color:#8090aa}
+
+/* edit / text links in blue (not gold) */
+.link,.co .link,.co a:not(.btn),.pdone .link{color:#2f6fe0}
+.co p a,.co .small a{color:#2f6fe0;font-weight:600}
+html.lite .slc-puck svg{animation:none}
+@keyframes stpPulse{0%,100%{box-shadow:0 0 0 5px rgba(47,159,208,.2),0 8px 18px -8px rgba(47,123,240,.7)}50%{box-shadow:0 0 0 9px rgba(47,159,208,.08),0 8px 18px -8px rgba(47,123,240,.7)}}
