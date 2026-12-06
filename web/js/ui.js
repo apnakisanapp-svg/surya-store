@@ -2,6 +2,7 @@ import { BOOT, h, $, $$, clear, icon, t, tr, lang, setLang, bus, api, money, car
 import { atcFx, heartBurst } from './motion.js';
 import { copyFx } from './glassfx.js';
 import { play } from './sfx.js';
+import { startLiquid, startSheen } from './liquid.js';
 
 /* ---------- logo ---------- */
 let LOGO_N = 0;
@@ -143,6 +144,7 @@ export function buildChrome(root) {
   bus.on('route', p => { onProd(p); onNoNav(p); }); onProd(location.pathname); onNoNav(location.pathname);
   bus.on('route', mark); mark(location.pathname);
   bar.addEventListener('click', e => { if (e.target.closest('.bb-i')) play('tab'); });
+  setTimeout(() => { startLiquid(); startSheen(); }, 0);
   root.append(bar);
 
   // footer
