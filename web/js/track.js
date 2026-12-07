@@ -1,9 +1,12 @@
 // Anonymous visit counting for the owner's Insights. Runs only if the visitor accepted analytics (or the owner counts everyone).
 // Sends: which page, how long it was open, how far it was scrolled. Never sends a name, phone, address or anything typed.
-import { BOOT, ls, bus } from './core.js';
+import { BOOT, ls, bus, toast } from './core.js';
 
 const landQ = new URLSearchParams(location.search);
-if (landQ.get('notrack') === '1') ls.set('sy_notrack', 1); else if (landQ.get('notrack') === '0') ls.del('sy_notrack'); // owner: ?notrack=1 on your own phone stops counting you
+/* owner / family: open the site once with ?me=1 (or the older ?notrack=1) and this phone is never counted again. ?me=0 undoes it. */
+const meQ = landQ.get('me') != null ? landQ.get('me') : landQ.get('notrack');
+if (meQ === '1') { ls.set('sy_notrack', 1); ls.del('sy_vk'); ls.del('sy_vk2'); ls.del('sy_attr'); setTimeout(() => { try { toast('Ye phone ab ginti me nahi ✓'); } catch { /* */ } }, 1800); }
+else if (meQ === '0') { ls.del('sy_notrack'); setTimeout(() => { try { toast('Ye phone ab dobara ginti me hai'); } catch { /* */ } }, 1800); }
 const rnd = n => { const a = new Uint8Array(n); (self.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; }); return [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
 const allowed = () => { try { if (navigator.doNotTrack === '1' || ls.get('sy_notrack')) return false; } catch { /* */ } if (ls.get('sy_cookie') === 'essential') return false; /* Reject is always respected */ return !!(BOOT.store && BOOT.store.track_all) || ls.get('sy_cookie') === 'all'; };
 const post = (url, body, beacon) => {
@@ -29,7 +32,7 @@ function pageview(path) {
   const { k, fresh } = visitKey();
   cur = { pk: rnd(12), ms: 0, path }; since = Date.now(); maxScroll = 0;
   const body = { vid: vid(), vk: k, pk: cur.pk, path, w: innerWidth };
-  if (fresh) { body.ref = document.referrer || ''; body.camp = firstPv ? (landQ.get('src') || landQ.get('utm_campaign') || landQ.get('utm_source') || '') : ''; }
+  if (fresh) { body.ref = document.referrer || ''; body.med = firstPv ? (landQ.get('utm_medium') || '') : ''; body.camp = firstPv ? (landQ.get('src') || landQ.get('utm_campaign') || landQ.get('utm_source') || '') : ''; }
   firstPv = false;
   post('/api/t/pv', body).then(r => { if (r && r.src && r.src !== 'direct') ls.set('sy_attr', { src: r.src, campaign: r.campaign || '', at: Date.now() }); });
 }

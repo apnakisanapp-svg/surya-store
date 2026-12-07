@@ -9,23 +9,27 @@ const deviceOf = (ua, w) => /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|android|i
 const clean = (s, n = 40) => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, n);
 const idOf = s => String(s || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
 
-const PREFIX = [[/^(ig|insta)/, 'instagram'], [/^(yt|you)/, 'youtube'], [/^(wa|whats)/, 'whatsapp'], [/^(fb|face)/, 'facebook'], [/^(g-|goog)/, 'google']];
+const PREFIX = [[/^(ad|paid)(-|_|$)/, 'ad'], [/^(ig|insta)/, 'instagram'], [/^(yt|you)/, 'youtube'], [/^(wa|whats)/, 'whatsapp'], [/^(fb|face)/, 'facebook'], [/^(g-|goog)/, 'google']];
 const HOSTS = [[/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'], [/(^|\.)(wa\.me|whatsapp\.com)$/, 'whatsapp'], [/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, 'facebook'], [/(^|\.)google\.[a-z.]+$/, 'google']];
-const PLATFORMS = ['instagram', 'youtube', 'whatsapp', 'facebook', 'google', 'other'];
+const PLATFORMS = ['ad', 'instagram', 'youtube', 'whatsapp', 'facebook', 'google', 'other'];
+/* in-app browsers (Instagram / Facebook apps) often send no referrer; their own name in the browser string tells us where the person came from */
+const IN_APP = [[/Instagram/i, 'instagram'], [/FBAN|FBAV|FB_IAB/, 'facebook']];
+const PAID_MED = /^(paid|cpc|ppc|ad|ads|paidsocial|paid_social|boost|promo)$/;
 
 function hostOf(ref, own) {
   try { const h = new URL(ref).hostname.replace(/^www\./, ''); return h === own ? '' : h; } catch { return ''; }
 }
 /** Which platform sent this visit? A tagged link (?src=yt-gloves) wins, then the website that linked here. */
-function resolveSource(camp, refHost) {
+function resolveSource(camp, refHost, ua, med) {
   const code = clean(camp);
   if (code) {
     const c = db.prepare('SELECT platform FROM campaigns WHERE code=?').get(code);
     if (c && c.platform) return { src: c.platform, campaign: code };
+    if (PAID_MED.test(clean(med))) return { src: 'ad', campaign: code };
     for (const [re, p] of PREFIX) if (re.test(code)) return { src: p, campaign: code };
     return { src: HOSTS.map(([re, p]) => re.test(refHost) ? p : '').find(Boolean) || 'other', campaign: code };
   }
-  if (!refHost) return { src: 'direct', campaign: '' };
+  if (!refHost) { for (const [re, p] of IN_APP) if (re.test(String(ua || ''))) return { src: p, campaign: '' }; return { src: 'direct', campaign: '' }; }
   for (const [re, p] of HOSTS) if (re.test(refHost)) return { src: p, campaign: '' };
   return { src: 'other', campaign: '' };
 }
@@ -50,7 +54,7 @@ function recordPv(req, b) {
   let v = db.prepare('SELECT * FROM visits WHERE vk=?').get(vk);
   if (!v) {
     const own = String(req.headers.host || '').replace(/:\d+$/, '').replace(/^www\./, '');
-    const refHost = hostOf(b.ref, own), s = resolveSource(b.camp, refHost);
+    const refHost = hostOf(b.ref, own), s = resolveSource(b.camp, refHost, req.headers['user-agent'], b.med);
     const first = !db.prepare('SELECT 1 FROM visits WHERE vid=? LIMIT 1').get(vid);
     const info = db.prepare('INSERT INTO visits(vk,vid,customer_id,started_at,last_at,src,campaign,landing,device,ref_host,is_new,pages) VALUES(?,?,?,?,?,?,?,?,?,?,?,1)')
       .run(vk, vid, req.customer ? req.customer.id : null, ts, ts, s.src, s.campaign, path, deviceOf(req.headers['user-agent'], int(b.w)), refHost.slice(0, 80), first ? 1 : 0);

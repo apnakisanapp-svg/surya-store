@@ -2,7 +2,7 @@ import { h, $, $$, clear, api, toast, money, ago, dt, card, pageHead, table, bad
 import { reg, S } from './router.js';
 
 const RANGES = [[0, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']];
-const PLAT = { instagram: ['Instagram', '📸'], youtube: ['YouTube', '▶️'], whatsapp: ['WhatsApp', '💬'], facebook: ['Facebook', '👥'], google: ['Google', '🔎'], direct: ['Direct (typed or saved link)', '🔗'], other: ['Other websites', '🌐'], unknown: ['Not tracked', '❔'] };
+const PLAT = { ad: ['Paid ad (Meta / Instagram ad)', '📢'], instagram: ['Instagram', '📸'], youtube: ['YouTube', '▶️'], whatsapp: ['WhatsApp', '💬'], facebook: ['Facebook', '👥'], google: ['Google', '🔎'], direct: ['Direct (koi tag, referrer ya app nahi)', '🔗'], other: ['Other websites', '🌐'], unknown: ['Not tracked', '❔'] };
 const pl = k => { const p = PLAT[k] || [k, '🌐']; return `${p[1]} ${p[0]}`; };
 const fmt = n => Number(n || 0).toLocaleString('en-IN');
 const dur = s => { s = Math.round(s || 0); return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60 ? (s % 60) + 's' : ''); };
@@ -12,7 +12,7 @@ const dayName = d => { const t = new Date(d + 'T00:00:00'); return t.toLocaleDat
 async function copy(text, label) { try { await navigator.clipboard.writeText(text); toast((label || 'Link') + ' copied'); } catch { const t = h('textarea', { value: text, style: { position: 'fixed', opacity: 0 } }); document.body.append(t); t.select(); try { document.execCommand('copy'); toast('Copied'); } catch { toast('Press and hold the link to copy it.', true); } t.remove(); } }
 
 function infoBar() {
-  return h('div', { class: 'note vinfo' }, h('b', null, 'Ginti kaise hoti hai: '), 'sirf unhi visitors ki jo cookie banner par Accept dabate hain. Isliye asli visitors se ginti kam dikhegi. Jo Reject dabate hain, unhe kabhi nahi ginte. Reject na karne wale sabko ginna ho to ', h('a', { href: '#/settings/store' }, 'Store options'), ' me "Count every visitor" on karo. Apne phone par ginti rokne ke liye site ke link ke aakhir me ', h('code', null, '?notrack=1'), ' lagakar ek baar kholo.');
+  return h('div', { class: 'note vinfo' }, h('b', null, 'Ginti kaise hoti hai: '), 'Upar bada number ', h('b', null, 'Unique visitors'), ' (alag-alag log) hai; ek hi insaan din me 10 baar aaye to 1 gina jata hai (par do phone se aaye to 2). Sirf unki ginti jo cookie banner par Accept dabate hain (ya Store options me "Count every visitor" on ho). Jo Reject dabate hain unhe kabhi nahi ginte. Tumhari aur parivar ki phone ki ginti rokne ke liye upar "Meri device" card dekho.');
 }
 
 function bars(items, key, { fmtLabel, color } = {}) {
@@ -20,7 +20,7 @@ function bars(items, key, { fmtLabel, color } = {}) {
   return h('div', { class: 'bars vbars' }, items.map(i => h('div', { style: { height: Math.max(2, (i[key] || 0) / max * 100) + '%', background: color || '' }, 'data-t': `${i.label}: ${fmt(i[key])}` })));
 }
 function emptyState() {
-  return h('div', { class: 'empty' }, h('b', null, 'Abhi koi visit record nahi hua.'), h('div', { class: 'small', style: { marginTop: '6px' } }, 'Site kholo, cookie banner par Accept dabao, aur 2–3 page dekho. Phir yahan ginti dikhne lagegi. (Ek baar apne naye tab me khol kar dekho, ?notrack=1 laga hua na ho.)'));
+  return h('div', { class: 'empty' }, h('b', null, 'Abhi koi visit record nahi hua.'), h('div', { class: 'small', style: { marginTop: '6px' } }, 'Naya data shuru ho gaya hai. Jaise hi asli log aayenge yahan dikhenge. (Tumhara phone ?me=1 se ginti me nahi hai, isliye apni visit yahan nahi dikhegi.)'));
 }
 
 async function overview(box, days) {
@@ -28,7 +28,7 @@ async function overview(box, days) {
   clear(box);
   if (!d.any_data) { box.append(infoBar(), emptyState()); return; }
   box.append(h('div', { class: 'grid g4', style: { marginBottom: '14px' } },
-    stat('Visitors', fmt(c.visitors), `${fmt(c.visits)} visits`, d.prev.visitors ? d.change.visitors : null),
+    stat('Unique visitors', fmt(c.visitors), `${fmt(c.visits)} visits (aana-jaana)`, d.prev.visitors ? d.change.visitors : null),
     stat('Page views', fmt(c.page_views), `${(c.visits ? c.page_views / c.visits : 0).toFixed(1)} per visit`, d.prev.page_views ? d.change.page_views : null),
     stat('Orders', fmt(c.orders), 'Placed in this time', d.prev.orders ? d.change.orders : null),
     stat('Order value', money(c.revenue), 'Without cancelled', d.prev.revenue ? d.change.revenue : null)));
@@ -65,7 +65,7 @@ async function campaigns(box, days) {
   const [d, prods] = await Promise.all([api('/visitors/campaigns?days=' + days), api('/products?per=100').catch(() => ({ items: [] }))]);
   clear(box);
   const name = h('input', { class: 'inp', placeholder: 'Reel ya Short ka naam, jaise: Gloves reel', maxlength: 60 });
-  const plat = h('select', { class: 'inp' }, [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['whatsapp', 'WhatsApp'], ['facebook', 'Facebook'], ['other', 'Other']].map(([k, l]) => h('option', { value: k }, l)));
+  const plat = h('select', { class: 'inp' }, [['ad', 'Paid ad (paise wala)'], ['instagram', 'Instagram (reel / bio)'], ['youtube', 'YouTube'], ['whatsapp', 'WhatsApp'], ['facebook', 'Facebook'], ['other', 'Other']].map(([k, l]) => h('option', { value: k }, l)));
   const tg = h('select', { class: 'inp' }, h('option', { value: '/' }, 'Home page'), (prods.items || []).filter(p => p.status === 'live' || p.status === 'active' || p.status === 'published' || true).map(p => h('option', { value: '/p/' + p.slug }, p.name)));
   const out = h('div', { class: 'stack' });
   box.append(card('Naya reel / Short ka link banao',
@@ -184,11 +184,36 @@ async function policyNote(slot) {
   } catch { /* ignore */ }
 }
 
+async function toolsCard(slot) {
+  let inf; try { inf = await api('/visitors/info'); } catch { return; }
+  const since = inf.since ? new Date(inf.since).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const msg = `Surya Store par meri visit ginti me na aaye, isliye ye link apne phone par EK BAAR kholo: ${inf.me_link}`;
+  const reset = async () => {
+    const inp = h('input', { class: 'inp', placeholder: 'RESET likho', autocomplete: 'off', style: { textTransform: 'uppercase' } });
+    const go = h('button', { class: 'btn bad', disabled: true }, 'Sab visit data 0 karo');
+    inp.addEventListener('input', () => { go.disabled = inp.value.trim().toUpperCase() !== 'RESET'; });
+    const m = modal('Analytics reset', h('div', { class: 'stack' },
+      h('p', null, 'Ye hamesha ke liye hatega: ', h('b', null, 'visits, page views, cart/checkout events, product views'), '.'),
+      h('p', { class: 'muted small' }, 'Ye nahi hatega: orders, payments, products, customers, tumhare reel/ad links (tags). Reset ke baad Insights me orders bhi 0 se ginenge (purane order Orders page me safe rahenge).'),
+      h('label', { class: 'fld' }, h('span', null, 'Pakka karne ke liye RESET likho'), inp),
+      h('div', { class: 'row end' }, h('button', { class: 'btn', onclick: () => m.close() }, 'Cancel'), go)));
+    go.onclick = async () => { try { await busy(go, () => api('/visitors/reset', { method: 'POST', body: { confirm: 'RESET' } })); m.close(); toast('Analytics 0 ho gaya. Naya data abhi se.'); location.reload(); } catch (x) { toast(x.message, true); } };
+  };
+  clear(slot).append(h('section', { class: 'card', style: { marginBottom: '14px' } },
+    h('div', { class: 'tw-title' }, h('b', null, 'Meri device & clean start')),
+    h('p', { class: 'small', style: { margin: '6px 0 10px' } }, since ? ['Naya data: ', h('b', null, since), ' se.'] : 'Abhi tak reset nahi kiya gaya.'),
+    h('p', { class: 'small muted', style: { marginBottom: '10px' } }, 'Apne phone, laptop aur parivar ke har phone par ye link ek baar kholo. Uske baad us device ki koi visit, cart ya event nahi ginega. (Browser data saaf karo ya naya phone lo to link dobara kholna.)'),
+    h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, h('input', { class: 'inp', readonly: true, value: inf.me_link, onfocus: e => e.target.select(), style: { flex: '1 1 260px', minWidth: 0 } }), h('button', { class: 'btn sm', onclick: () => copy(inf.me_link, 'Link') }, 'Copy'), h('a', { class: 'btn sm', href: inf.me_link, target: '_blank', rel: 'noopener' }, 'Is device par kholo')),
+    h('div', { class: 'row', style: { marginTop: '10px', gap: '8px' } },
+      h('a', { class: 'btn sm', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(msg) }, 'WhatsApp se parivar ko bhejo'),
+      h('button', { class: 'btn sm bad', onclick: reset }, 'Analytics reset (0 karo)'))));
+}
+
 const TABS = [['overview', 'Overview'], ['sources', 'Kahan se aaye'], ['campaigns', 'Reels & Shorts'], ['products', 'Products'], ['pages', 'Pages'], ['journeys', 'Journeys'], ['carts', 'Cart chhode'], ['searches', 'Search'], ['people', 'Log'], ['monthly', 'Mahina']];
 reg(/^\/visitors$/, async (v, m, q) => {
   const st = { tab: q.get('tab') || 'overview', days: [0, 7, 30, 90].includes(+q.get('days')) ? +q.get('days') : 7 };
   const bar = h('div'), range = h('div', { class: 'row vrange' }), box = h('div'), pol = h('div');
-  v.append(pageHead('Visitors & reels'), pol, range, bar, box); policyNote(pol);
+  const tools = h('div'); v.append(pageHead('Visitors & reels'), pol, tools, range, bar, box); policyNote(pol); toolsCard(tools);
   const draw = async () => {
     clear(range).append(...(st.tab === 'monthly' ? [] : RANGES).map(([k, l]) => h('button', { class: 'segb' + (k === st.days ? ' on' : ''), onclick: () => { st.days = k; draw(); } }, l)));
     clear(bar).append(tabs(TABS.map(([k, l]) => [k, l]), st.tab, k => { st.tab = k; draw(); }));

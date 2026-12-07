@@ -7,19 +7,22 @@ const shortlink = require('../shared/shortlink');
 const track = require('../shared/track');
 const { asyncH, bad, notFound, int, now, round2, csvEscape } = require('../shared/util');
 const visitPolicy = require('../shared/visitpolicy');
+const auth = require('../shared/auth');
 try { visitPolicy.ensure(false); } catch { /* policies not ready: the owner can press the button */ }
 
 const r = express.Router();
 const IST = 330 * 60000;
 const NOT_LOST = "status NOT IN ('cancelled','returned')";
 
+/** After the owner presses "Analytics reset", nothing older than that moment is ever shown or counted. */
+const sinceTs = () => { const x = db.prepare("SELECT value FROM jobs_state WHERE key='analytics_since'").get(); return x ? x.value : ''; };
 /** Window start/end. days=0 means "today" (from midnight, India time). */
 function windowOf(q) {
   const days = [0, 1, 7, 30, 90].includes(int(q.days, 7)) ? int(q.days, 7) : 7;
   const nowMs = Date.now(), istMid = Math.floor((nowMs + IST) / 864e5) * 864e5 - IST;
   const from = days === 0 ? istMid : days === 1 ? istMid - 864e5 : istMid - (days - 1) * 864e5;
-  const span = nowMs - from + 1, prevFrom = from - span;
-  return { days, from: new Date(from).toISOString(), to: new Date(nowMs + 1000).toISOString(), pfrom: new Date(prevFrom).toISOString(), pto: new Date(from).toISOString() };
+  const span = nowMs - from + 1, prevFrom = from - span, since = sinceTs(), cl = ms => { const s = new Date(ms).toISOString(); return since && s < since ? since : s; };
+  return { days, from: cl(from), to: new Date(nowMs + 1000).toISOString(), pfrom: cl(prevFrom), pto: cl(from) };
 }
 const pct = (a, b) => b > 0 ? round2(a / b * 100) : 0;
 const delta = (cur, prev) => prev > 0 ? round2((cur - prev) / prev * 100) : (cur > 0 ? 100 : 0);
@@ -28,6 +31,8 @@ function totals(f, t) {
   const v = db.prepare('SELECT COUNT(*) visits, COUNT(DISTINCT vid) visitors, COALESCE(SUM(is_new),0) newv, COALESCE(SUM(pages<=1),0) bounce, COALESCE(AVG(NULLIF(dur,0)),0) avg_dur, COALESCE(SUM(atc),0) atc, COALESCE(SUM(checkout),0) checkout, COALESCE(SUM(ordered),0) ordered FROM visits WHERE started_at>=? AND started_at<?').get(f, t);
   const pv = db.prepare('SELECT COUNT(*) n, COUNT(DISTINCT CASE WHEN kind=\'product\' THEN visit_id END) pvisits FROM page_views WHERE created_at>=? AND created_at<?').get(f, t);
   const o = db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(total),0) v FROM orders WHERE placed_at>=? AND placed_at<? AND ${NOT_LOST}`).get(f, t);
+  /* "Ordered" in the funnel = visits that ended in an order which is still alive (cancelled or returned ones are not counted, so it matches Orders) */
+  v.ordered = db.prepare(`SELECT COUNT(DISTINCT e.visit_id) n FROM visit_events e JOIN orders o ON o.number=substr(e.ref,1,instr(e.ref,'|')-1) WHERE e.type='order' AND e.created_at>=? AND e.created_at<? AND o.status NOT IN ('cancelled','returned')`).get(f, t).n;
   return { ...v, page_views: pv.n, product_visits: pv.pvisits, orders: o.n, revenue: round2(o.v) };
 }
 
@@ -59,13 +64,13 @@ r.get('/sources', asyncH((req, res) => {
   const os = db.prepare(`SELECT COALESCE(src,'unknown') src, COUNT(*) n, COALESCE(SUM(total),0) v FROM orders WHERE placed_at>=? AND placed_at<? AND ${NOT_LOST} GROUP BY COALESCE(src,'unknown')`).all(w.from, w.to);
   const names = new Set([...vs.map(x => x.src), ...os.map(x => x.src)]);
   const rows = [...names].map(s => { const a = vs.find(x => x.src === s) || {}, o = os.find(x => x.src === s) || {}; return { src: s, visits: a.visits || 0, visitors: a.visitors || 0, avg_dur: Math.round(a.avg_dur || 0), bounce_pct: pct(a.bounce || 0, a.visits || 0), atc: a.atc || 0, orders: o.n || 0, revenue: round2(o.v || 0), conv_pct: pct(o.n || 0, a.visits || 0) }; })
-    .sort((a, b) => b.visits - a.visits || b.orders - a.orders);
+    .sort((a, b) => b.visitors - a.visitors || b.visits - a.visits || b.orders - a.orders);
   res.json({ days: w.days, rows });
 }));
 
 /* ---------- reels & shorts (tagged links) ---------- */
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
-const PFX = { instagram: 'ig', youtube: 'yt', whatsapp: 'wa', facebook: 'fb', google: 'g', other: 'ot' };
+const PFX = { ad: 'ad', instagram: 'ig', youtube: 'yt', whatsapp: 'wa', facebook: 'fb', google: 'g', other: 'ot' };
 function linksFor(c) {
   const path = c.target && c.target[0] === '/' ? c.target : '/';
   const full = `${cfg.SITE_URL}${path}${path.includes('?') ? '&' : '?'}src=${c.code}`;
@@ -193,7 +198,7 @@ r.get('/people', asyncH((req, res) => {
 /* ---------- month by month ---------- */
 function monthlyRows() {
   const m = d => `substr(datetime(${d},'+330 minutes'),1,7)`;
-  const since = new Date(Date.now() - 366 * 864e5).toISOString();
+  const yr = new Date(Date.now() - 366 * 864e5).toISOString(), mark = sinceTs(), since = mark && mark > yr ? mark : yr;
   const vs = db.prepare(`SELECT ${m('started_at')} m, COUNT(*) visits, COUNT(DISTINCT vid) visitors FROM visits WHERE started_at>=? GROUP BY m`).all(since);
   const pv = db.prepare(`SELECT ${m('created_at')} m, COUNT(*) n FROM page_views WHERE created_at>=? GROUP BY m`).all(since);
   const os = db.prepare(`SELECT ${m('placed_at')} m, COUNT(*) n, COALESCE(SUM(total),0) v FROM orders WHERE placed_at>=? AND ${NOT_LOST} GROUP BY m`).all(since);
@@ -223,6 +228,20 @@ r.get('/export/csv', asyncH((req, res) => {
     out = csv(['Month', 'Visitors', 'Visits', 'Page views', 'Orders', 'Order value', 'Top source', 'Top reel/Short', 'Top product'], rows.map(x => [x.month, x.visitors, x.visits, x.page_views, x.orders, x.revenue, x.top_source, x.top_reel, x.top_product]));
   } else throw bad('Unknown download.');
   res.type('text/csv').set('Content-Disposition', `attachment; filename="surya-${name}.csv"`).send(out);
+}));
+
+/* ---------- clean start: counting state, "my device" link, reset ---------- */
+r.get('/info', (req, res) => res.json({ since: sinceTs(), me_link: `${cfg.SITE_URL}/?me=1`, undo_link: `${cfg.SITE_URL}/?me=0` }));
+r.post('/reset', asyncH((req, res) => {
+  if (String(req.body && req.body.confirm) !== 'RESET') throw bad('Type RESET to confirm.');
+  const ts = now();
+  db.transaction(() => {
+    for (const t of ['page_views', 'visit_events', 'visits', 'product_events']) db.prepare(`DELETE FROM ${t}`).run();
+    db.prepare('UPDATE products SET views=0').run();
+    db.prepare("INSERT INTO jobs_state(key,value) VALUES('analytics_since',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(ts);
+  })();
+  try { auth.logActivity(req.admin.id, 'analytics_reset', 'visitors', 0, '', req); } catch { /* log must not block */ }
+  res.json({ ok: true, since: ts });
 }));
 
 /* ---------- policy section for visit counting ---------- */

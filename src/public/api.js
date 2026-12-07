@@ -170,7 +170,7 @@ api.get('/pincode-info/:pin', lim(1, 30), asyncH(async (req, res) => {
 api.post('/orders', lim(10, +process.env.ORDER_RATE_MAX || 12, 'Too many orders from this device. Please wait a few minutes.'), asyncH((req, res) => {
   if (process.env.CATALOGUE_ONLY === '1') { const B = settings.get('brand'); const wa = String(B.whatsapp || B.phone || '').replace(/\D/g, '').slice(-10); throw bad('Orders are not taken on this preview website. Please order on WhatsApp' + (wa ? ': +91 ' + wa : '') + '.'); }
   const r = orders.createOrder(req.body || {}, ctxOf(req));
-  if (!r.duplicate) { try { track.attachOrder(r.order.id, req.headers['x-sy-vk'], req.body && req.body.attr); } catch { /* ignore */ } }
+  if (!r.duplicate && !req.headers['x-sy-me']) { try { track.attachOrder(r.order.id, req.headers['x-sy-vk'], req.body && req.body.attr); } catch { /* ignore */ } }
   res.json({ number: r.order.number, token: r.order.access_token, status: r.order.status, method: r.order.payment_method, total: r.order.total, advance: Number(r.order.advance_amount) || 0, duplicate: r.duplicate });
 }));
 
@@ -442,6 +442,7 @@ api.post('/newsletter', lim(60, 6), asyncH((req, res) => {
   res.json({ ok: true, message: 'You are in. Thank you!' });
 }));
 api.post('/events', lim(1, 120), (req, res) => {
+  if (req.headers['x-sy-me']) return res.json({ ok: true }); // the owner's own device: never counted
   const type = String(req.body?.type || ''), pid = int(req.body?.product_id), sid = String(req.body?.sid || '').slice(0, 24);
   if (['view', 'atc', 'wish', 'checkout'].includes(type) && pid) {
     db.prepare('INSERT INTO product_events(type,product_id,sid,created_at) VALUES(?,?,?,?)').run(type, pid, sid, now());
@@ -451,7 +452,7 @@ api.post('/events', lim(1, 120), (req, res) => {
   res.json({ ok: true });
 });
 /* anonymous visit tracking (the page only sends this when the visitor allowed analytics, or the owner counts everyone) */
-api.post('/t/pv', lim(1, 120), (req, res) => { let r = null; try { r = track.recordPv(req, req.body || {}); } catch { /* ignore */ } res.json({ ok: true, ...(r || {}) }); });
+api.post('/t/pv', lim(1, 120), (req, res) => { if (req.headers['x-sy-me']) return res.json({ ok: true }); let r = null; try { r = track.recordPv(req, req.body || {}); } catch { /* ignore */ } res.json({ ok: true, ...(r || {}) }); });
 api.post('/t/leave', lim(1, 240), (req, res) => { try { track.recordLeave(req.body || {}); } catch { /* ignore */ } res.json({ ok: true }); });
 
 /* ---------- pages ---------- */

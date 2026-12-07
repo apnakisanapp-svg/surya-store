@@ -48,6 +48,7 @@ route(/^\/checkout$/, async (view, m, params) => {
   setTitle(t('checkout'));
   if (!lines().length) { view.append(wrap(h('div', { class: 'empty' }, icon('bag'), h('h3', null, t('empty_cart')), h('p', { style: { marginTop: '16px' } }, h('a', { class: 'btn', href: '/shop' }, t('continue')))))); return; }
   if (!me.customer && !BOOT.store.guest_checkout) { afterLogin.set(location.pathname + location.search); setTitle('Log in to continue'); return loginView(view, { gate: true }); }
+  if (!ls.get('sy_notrack')) lines().forEach(i => { const k = 'sy_co_' + i.p; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { /* still counts once per load */ } api('/events', { method: 'POST', body: { type: 'checkout', product_id: i.p, sid } }).catch(() => {}); }); // "started checkout" (the site never sent this before)
   const saved = ls.get('sy_addr', {});
   const F = { name: saved.name || (me.customer && me.customer.name) || '', phone: saved.phone || (me.customer && me.customer.phone) || '', email: saved.email || (me.customer && me.customer.email) || '', line1: saved.line1 || '', line2: saved.line2 || '', pincode: saved.pincode || ls.get('sy_pin', ''), city: saved.city || '', district: saved.district || '', state: saved.state || '', method: BOOT.payments.upi ? 'upi' : 'cod', gift: false, gift_message: '', note: '', terms: false, safety: false, marketing: false, save_address: true };
   let step = 1, price = null, coupon = ls.get('sy_coupon', '');

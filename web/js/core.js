@@ -101,6 +101,7 @@ function restoreScroll(y) {
 export async function api(path, { method = 'GET', body, form } = {}) {
   if (method === 'GET' && backNav && cacheable(path)) { const hit = GETC.get(path); if (hit && Date.now() - hit.at < 180000) return structuredClone(hit.data); }
   const opt = { method, headers: { 'x-sy-csrf': '1' }, credentials: 'same-origin' };
+  if (ls.get('sy_notrack')) opt.headers['x-sy-me'] = '1'; // owner's device: the server skips it everywhere
   if (method !== 'GET') { const vk = ls.get('sy_vk'); if (vk) opt.headers['x-sy-vk'] = vk; } // lets the shop link a cart / order to the visit (only exists if analytics is allowed)
   if (form) opt.body = form; else if (body !== undefined) { opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
   const end = ldBegin(method, path);

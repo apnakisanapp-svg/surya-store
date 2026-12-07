@@ -1,9 +1,9 @@
-SURYA RELEASE 30 (cumulative: isme Release 17 se 30 tak sab hai)
+SURYA RELEASE 31 (cumulative: isme Release 17 se 31 tak sab hai)
 
 GITHUB PAR UPLOAD
 1. Zip ko khali folder me Extract karo.
 2. https://github.com/apnakisanapp-svg/surya-store/upload/main kholo.
-3. Extract kiye FOLDERS (src, web, admin-web, test) drag karo. Page par paths dikhne chahiye, jaise web/js/sfx.js aur admin-web/js/sounds.js.
+3. Extract kiye FOLDERS (src, web, admin-web, test) drag karo. Page par paths dikhne chahiye, jaise src/shared/track.js aur admin-web/js/visitors.js.
 4. "Commit changes" dabao.
 
 AWS TERMINAL (ubuntu@...)
@@ -13,8 +13,20 @@ sudo systemctl is-active surya      (active aana chahiye)
 
 PHIR: site aur admin par Ctrl+F5, phone par site band karke dubara kholo.
 
-NAYA KYA HAI (Release 30)
-- Top aur neeche ke bar par liquid glass: base glass + blur + halka grain + scroll par chalti roshni + kinare par halki laal/neeli jhalak.
-- Chrome/Android par asli refraction (peeche ki cheez kinaro par mudti hai) aur rang ka halka bikharna. iPhone/Firefox par sirf frosted glass.
-- Active tab halka orange (peela nahi). Logo aur layout wahi.
-- Naye files: web/js/liquid.js, web/css/liquid.css. web/index.html me liquid.css ka link bhi judta hai (zip me hai).
+AISE KARO (is order me)
+1. Admin > Visitors & reels kholo. Upar "Meri device & clean start" card dikhega.
+2. Apne phone par us card ka link (.../?me=1) ek baar kholo. "Ye phone ab ginti me nahi" likha aayega.
+3. Parivar ke har phone, aur apne laptop par bhi wahi link ek baar kholo ("WhatsApp se parivar ko bhejo" button se bhej sakte ho).
+4. Sab devices ho jayen tab "Analytics reset (0 karo)" dabao, RESET likho. Purana visit data 0 ho jayega.
+5. Ad/reel ke liye "Reels & Shorts" tab me link banao. Ad ke liye platform "Paid ad" chuno.
+
+NAYA KYA HAI (Release 31)
+- ?me=1 : us phone ki visit, product view, cart, checkout, order-tag kuch bhi nahi ginta (pehle sirf page view rukta tha). ?me=0 se wapas ginti me.
+- Analytics reset: visits, page views, cart/checkout events, product views 0. Orders, payments, products, customers, reel links SAFE. Reset ke baad Insights me orders bhi 0 se ginenge.
+- Upar bada number Unique visitors. Ek insaan = 1.
+- Source alag-alag: Paid ad / Instagram / YouTube / WhatsApp / Facebook / Google / Direct. Instagram ya Facebook app ke andar se aaye log ab Direct me nahi, apne naam me ginte hain. Direct = koi tag, referrer ya app nahi.
+- "Started checkout" ab ginta hai (pehle site ye event bhejti hi nahi thi).
+- Funnel "Ordered" ab sirf zinda orders ginta hai (cancelled/returned nahi), Orders se mel khata hai.
+- Naya test: 19 jaanch.
+
+FILES: src/shared/track.js, src/public/api.js, src/admin/routes-visitors.js, web/js/core.js, web/js/track.js, web/js/pages2.js, admin-web/js/visitors.js, test/run.js (baaki Release 30 jaisa)
